@@ -1,5 +1,4 @@
 // TODO: P2 - Optimize this file and the whole i18n module to only load the needed translations #9
-import { pathOr } from "rambda";
 import {
   LANGUAGES,
   DEFAULT_LOCALE,
@@ -40,12 +39,12 @@ export type UseTranslation<TLocale extends Language> = <
 
 export async function useTranslation<TLocale extends Language>(locale: TLocale): Promise<UseTranslation<TLocale>> {
   try {
-    if (!isSupportedLang(locale)) throw new Error(`Language ${locale} is not supported`);
+    if (!isSupportedLang(locale)) throw new Error(`Language ${locale as string} is not supported`);
     const translations = (await import(`../i18n/${locale}.json`)) as BaseLocale;
     return (domain, key, params?: Record<string, string>): string => {
       const strKey = key.toString();
       const translationId = `${domain}.${strKey}`;
-      const translation = pathOr(`TODO: ${translationId}`, [domain, strKey], translations);
+      const translation = (translations[domain] as Record<string, string>)[strKey] ?? `TODO: ${translationId}`;
       if (translation.startsWith("TODO")) console.warn(`Missing translation for ${translationId}`);
       if (translation.startsWith("[NOTE]: "))
         console.error(

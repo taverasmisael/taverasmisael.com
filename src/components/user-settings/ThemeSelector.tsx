@@ -1,4 +1,4 @@
-import { For, Match, Switch, createSignal, onCleanup, onMount } from "solid-js";
+import { For, Match, Switch, createSignal, onSettled } from "solid-js";
 import type { ThemeOption, ThemeSelectorProps } from "./interfaces";
 
 const options: ThemeOption[] = ["dark", "light", "auto"];
@@ -6,12 +6,12 @@ const options: ThemeOption[] = ["dark", "light", "auto"];
 export default function LanguageSelector(props: ThemeSelectorProps) {
   const [value, setValue] = createSignal<ThemeOption>("auto");
 
-  onMount(() => {
+  onSettled(() => {
     setValue(toThemeOption(localStorage.getItem("theme") ?? "auto"));
     window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", changeAutoTheme);
-    onCleanup(() => {
+    return () => {
       window.matchMedia("(prefers-color-scheme: dark)").removeEventListener("change", changeAutoTheme);
-    });
+    };
   });
 
   const setTheme = (e: Event) => {
@@ -31,15 +31,15 @@ export default function LanguageSelector(props: ThemeSelectorProps) {
   return (
     <label
       for="theme-selector"
-      class="relative rounded-md bg-white shadow ring-1 ring-blue-50 focus-within:outline-none focus-within:ring dark:bg-gray-950 dark:ring-gray-900"
+      class="relative rounded-md bg-white shadow-sm ring-1 ring-blue-50 focus-within:ring-3 focus-within:outline-hidden dark:bg-gray-950 dark:ring-gray-900"
     >
       <span class="sr-only">{props.localeStrings.selectTheme}</span>
       <svg
         xmlns="http://www.w3.org/2000/svg"
-        aria-hidden={true}
+        aria-hidden="true"
         viewBox="0 0 24 24"
         fill="currentColor"
-        class="pointer-events-none absolute left-4 top-1/2 w-4 -translate-y-1/2"
+        class="pointer-events-none absolute top-1/2 left-4 w-4 -translate-y-1/2"
       >
         <Switch>
           <Match when={value() === "dark"}>
@@ -65,7 +65,7 @@ export default function LanguageSelector(props: ThemeSelectorProps) {
         name="theme-selector"
         id="theme-selector"
         onChange={setTheme}
-        class="w-full appearance-none bg-transparent px-4 py-2 pl-10 focus:outline-none disabled:opacity-50 aria-expanded:ring-2"
+        class="w-full appearance-none bg-transparent px-4 py-2 pl-10 focus:outline-hidden disabled:opacity-50 aria-expanded:ring-2"
       >
         <For each={options}>
           {option => (

@@ -2,7 +2,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import type { AstroIntegration } from "astro";
 import { ZodError, z } from "zod";
-import {algoliasearch} from "algoliasearch";
+import { algoliasearch } from "algoliasearch";
 import { Logger } from "./utils/logger";
 
 const integrationSettingsSchema = z.object({
@@ -38,9 +38,7 @@ export function algolia(settings: AlgoliaIntegrationSettings): AstroIntegration 
         } catch (e) {
           if (e instanceof ZodError) {
             logger.error(
-              `Invalid settings. One or more config keys is missing or invalid. Check: ${Object.keys(e.format())
-                .filter(k => k !== "_errors")
-                .toLocaleString()}`,
+              `Invalid settings. One or more config keys is missing or invalid. Check: ${[...new Set(e.issues.map(issue => issue.path[0]))].toLocaleString()}`,
             );
           }
         }

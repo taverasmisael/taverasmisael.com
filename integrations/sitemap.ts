@@ -1,10 +1,10 @@
-import { anyPass, complement, groupBy, map } from "rambda";
+import { anyPass, complement, groupBy, mapObject } from "rambda";
 import { fileURLToPath } from "node:url";
 import { Readable } from "node:stream";
 import { existsSync, writeFileSync } from "node:fs";
 import { writeFile } from "node:fs/promises";
 import { EnumChangefreq, SitemapStream, streamToPromise, type SitemapItemLoose } from "sitemap";
-import type { AstroConfig, AstroIntegration } from "astro";
+import type { AstroConfig, AstroIntegration, IntegrationResolvedRoute } from "astro";
 
 type SitemapItem = Pick<SitemapItemLoose, "url" | "lastmod" | "changefreq" | "priority" | "links">;
 
@@ -30,11 +30,15 @@ const sitemapFilters = complement(
 export const INTEGRATION_NAME = "@taverasmisael/sitemaps";
 export function sitemap({ name, customPaths = [], ignoredPaths = [] }: SitemapConfig): AstroIntegration {
   let astroConfig: AstroConfig;
+  let resolvedRoutes: IntegrationResolvedRoute[] = [];
   const logger = new Logger(INTEGRATION_NAME);
 
   return {
     name: INTEGRATION_NAME,
     hooks: {
+      "astro:routes:resolved": ({ routes }) => {
+        resolvedRoutes = routes;
+      },
       "astro:config:done": config => {
         astroConfig = config.config;
       },
@@ -46,7 +50,7 @@ export function sitemap({ name, customPaths = [], ignoredPaths = [] }: SitemapCo
         }
         logger.info("Generating sitemap...");
         const site = new URL(astroConfig.base, astroConfig.site);
-        const routes = config.routes.reduce<string[]>(
+        const routes = resolvedRoutes.reduce<string[]>(
           (acc, r) => [
             ...acc,
             ...(r.pathname && sitemapFilters(r.pathname) && !ignoredPaths.includes(r.pathname) ? [r.pathname] : []),
@@ -55,16 +59,13 @@ export function sitemap({ name, customPaths = [], ignoredPaths = [] }: SitemapCo
         );
         if (routes.length) {
           logger.info(`Found ${routes.length} route(s) to generate sitemap`);
-          const grouppedRoutes = groupBy(
-            pathname => {
-              const [, id] = pathname.split("/").filter(Boolean);
-              return id;
-            },
-            [...routes, ...customPaths],
-          );
+          const grouppedRoutes = groupBy<string>(pathname => {
+            const [, id] = pathname.split("/").filter(Boolean);
+            return id;
+          })([...routes, ...customPaths]);
 
-          const items: Record<string, SitemapItem[]> = map(pages => {
-            return map(
+          const items = mapObject((pages: string[]) =>
+            pages.map(
               page =>
                 ({
                   url: new URL(page, site).toString(),
@@ -78,9 +79,8 @@ export function sitemap({ name, customPaths = [], ignoredPaths = [] }: SitemapCo
                     };
                   }) satisfies SitemapItem[],
                 }) satisfies SitemapItem,
-              pages,
-            );
-          }, grouppedRoutes);
+            ),
+          )(grouppedRoutes);
 
           const smStream = Readable.from(Object.values(items).flat()).pipe(new SitemapStream(), { end: true });
           const smPath = fileURLToPath(new URL(name, config.dir));

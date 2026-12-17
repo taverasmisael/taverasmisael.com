@@ -22,25 +22,23 @@ const rings: string[] = [
 ---
 
 <section class="grid items-start gap-8 md:grid-cols-2 xl:grid-cols-4">
-  {
-    testimonials.map((t, i) => (
-      <blockquote
-        class="mx-auto grid gap-8 rounded bg-white p-4 shadow ring transition-all dark:bg-black/90 md:p-8"
-        class:list={[{ "md:col-span-2 xl:order-1 self-stretch": i === 1, "order-1": i !== 1 }, rings[i]]}
-      >
-        <em class="block not-italic leading-normal">{t.data.quote}</em>
-        <div class="flex items-center space-x-2 self-end">
-          <Image src={t.data.image} alt="" class="w-10 rounded" width={40} height={40} />
-          <p class="text-xs leading-4">
-            <strong class="block text-sm font-semibold text-gray-900 underline-offset-2 hover:underline dark:text-slate-100">
-              <a href={t.data.link} rel="nofollow" target="_blank">
-                {t.data.name}
-              </a>
-            </strong>
-            <span class="text-gray-500 dark:text-gray-400">{t.data.title}</span>
-          </p>
-        </div>
-      </blockquote>
-    ))
-  }
+  {testimonials.map((t, i) => <blockquote
+    class="mx-auto grid gap-8 rounded-sm bg-white p-4 shadow-sm ring-3 transition-all md:p-8 dark:bg-black/90"
+    class:list={[{ "md:col-span-2 xl:order-1 self-stretch": i === 1, "order-1": i !== 1 }, rings[i]]}
+  >
+    <em class="block leading-normal not-italic">{t.data.quote}</em>
+    <div class="flex items-center space-x-2 self-end">
+      <Image src={t.data.image} alt="" class="w-10 rounded-sm" width={40} height={40} />
+      <p class="text-xs leading-4">
+        <strong
+          class="block text-sm font-semibold text-gray-900 underline-offset-2 hover:underline dark:text-slate-100"
+        >
+          <a href={t.data.link} rel="nofollow" target="_blank">
+            {t.data.name}
+          </a>
+        </strong>
+        <span class="text-gray-500 dark:text-gray-400">{t.data.title}</span>
+      </p>
+    </div>
+  </blockquote>)}
 </section>

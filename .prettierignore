@@ -20,3 +20,6 @@ dist/
 .netlify/
 .astro
 .vercel
+
+# Prettier splits inline <p> tags into several lines, which MDX renders as nested paragraphs
+src/pages/*/easy-copy-url.mdx

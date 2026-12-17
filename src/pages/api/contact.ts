@@ -1,5 +1,5 @@
 import { MAILGUN_DOMAIN, MAILGUN_API_KEY, CONTACT_EMAIL } from "astro:env/server";
-import { ContactFormError, contactFormScheme } from "@/utils/contactForm";
+import { ContactFormError, parseContactForm } from "@/utils/contactForm";
 import { useTranslation } from "@/utils/i18n";
 
 // TODO: P3 - Would be nice to also add an entry to some service like Airtable or Google Sheets
@@ -8,7 +8,7 @@ export async function POST({ request }: { request: Request }) {
   try {
     try {
       const requestData = await request.json();
-      const parsedRequest = contactFormScheme.safeParse(requestData);
+      const parsedRequest = parseContactForm(requestData);
       if (parsedRequest.success) {
         const { data } = parsedRequest;
         const t = await useTranslation(data.lang);

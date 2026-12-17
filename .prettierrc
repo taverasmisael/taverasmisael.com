@@ -1,5 +1,6 @@
 {
   "printWidth": 120,
   "arrowParens": "avoid",
-  "plugins": ["prettier-plugin-astro"]
+  "plugins": ["prettier-plugin-astro"],
+  "astroCompressHTML": "html"
 }

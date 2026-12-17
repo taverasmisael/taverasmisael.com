@@ -9,10 +9,8 @@ export default function TestimonialsLyrics() {
     return Math.floor((progress / 100) * lines.length);
   });
 
-  createEffect(() => {
-    const activeLineIndex = activeLine();
-    const activeLineRef = lineRefs[activeLineIndex];
-    if (activeLineRef) activeLineRef.scrollIntoView({ behavior: "smooth", block: "center", inline: "center" });
+  createEffect(activeLine, activeLineIndex => {
+    lineRefs[activeLineIndex]?.scrollIntoView({ behavior: "smooth", block: "center", inline: "center" });
   });
 
   const colors = createMemo(() => ({
@@ -23,16 +21,18 @@ export default function TestimonialsLyrics() {
 
   return (
     <div class={`mx-auto mb-8 max-h-80 w-full overflow-auto rounded-md p-6 ${colors().background}`}>
-      <div class={`m-auto max-w-xl text-2xl font-semibold leading-relaxed ${colors().inactive}`}>
+      <div class={`m-auto max-w-xl text-2xl leading-relaxed font-semibold ${colors().inactive}`}>
         <For each={getCurrentLines()}>
           {(line, i) => (
             <span
               ref={e => (lineRefs[i()] = e)}
-              class="content transition-all"
-              classList={{
-                [colors().active]: i() <= activeLine(),
-                "opacity-50": i() < activeLine() - 1,
-              }}
+              class={[
+                "content transition-all",
+                {
+                  [colors().active]: i() <= activeLine(),
+                  "opacity-50": i() < activeLine() - 1,
+                },
+              ]}
             >
               {line}{" "}
             </span>

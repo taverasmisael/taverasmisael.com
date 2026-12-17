@@ -1,5 +1,5 @@
 import type { TestimonialEntry } from "@/utils/content";
-import { createStore } from "solid-js/store";
+import { createStore } from "solid-js";
 
 interface TestimonialColor {
   background: string;
@@ -38,23 +38,30 @@ export function setTestimonials(testimonials: TestimonialEntry[]) {
   const state: PlayingState = "PLAYING";
   const lines = splitWords(testimonials);
   const colors = getColorsForTestimonial(testimonials);
-  setStore({ testimonials, lines, state, colors });
+  setStore(s => {
+    Object.assign(s, { testimonials, lines, state, colors });
+  });
 }
 
-function setCurrent<T extends TestimonialState>(store: T, c: number): T {
+function setCurrent(store: TestimonialState, c: number) {
   let current = c;
   if (!store.testimonials.length || current >= store.testimonials.length) current = 0;
   if (current < 0) current = store.testimonials.length - 1;
 
-  return { ...store, current, progress: 0 };
+  store.current = current;
+  store.progress = 0;
 }
 
 export function next() {
-  setStore(s => setCurrent(s, s.current + 1));
+  setStore(s => {
+    setCurrent(s, s.current + 1);
+  });
 }
 
 export function previous() {
-  setStore(s => setCurrent(s, s.current - 1));
+  setStore(s => {
+    setCurrent(s, s.current - 1);
+  });
 }
 
 export function getCurrent(): TestimonialEntry | undefined {
@@ -77,10 +84,11 @@ export function setCurrentProgress(progress: number) {
   setStore(store => {
     const newProgress = Math.min(100, Math.max(0, progress));
     if (newProgress >= 100) {
-      return setCurrent({ ...store, progress: 0 }, store.current + 1);
+      setCurrent(store, store.current + 1);
+      return;
     }
 
-    return { ...store, progress: newProgress };
+    store.progress = newProgress;
   });
 }
 
@@ -96,7 +104,9 @@ export function getPlayingState(): PlayingState {
 }
 
 export function togglePlaying() {
-  setStore("state", store.state === "PAUSED" ? "PLAYING" : "PAUSED");
+  setStore(s => {
+    s.state = s.state === "PAUSED" ? "PLAYING" : "PAUSED";
+  });
 }
 
 function getColorsForTestimonial(testimonial: TestimonialEntry[]): TestimonialColors {
@@ -106,7 +116,7 @@ function getColorsForTestimonial(testimonial: TestimonialEntry[]): TestimonialCo
       return { ...acc, [t.id]: colors };
     },
     // TypeScript will think that the type is TestimonialEntries if we don't cast it here
-    // eslint-disable-next-line @typescript-eslint/prefer-reduce-type-parameter
+
     {} as TestimonialColors,
   );
 }
@@ -115,7 +125,7 @@ function splitWords(testimonials: TestimonialEntry[]): TestimonialWords {
   return testimonials.reduce(
     (acc, t) => ({ ...acc, [t.id]: splitToLines(t.data.quote) }),
     // TypeScript will think that the type is TestimonialEntries if we don't cast it here
-    // eslint-disable-next-line @typescript-eslint/prefer-reduce-type-parameter
+
     {} as TestimonialWords,
   );
 }

@@ -1,6 +1,6 @@
 import satori from "satori";
 import fs from "node:fs/promises";
-import { renderToStringAsync } from "solid-js/web";
+import { renderToString } from "@solidjs/web";
 import { html as toStringReactElement } from "satori-html";
 import ImageTemplate from "./ImageTemplate";
 
@@ -17,8 +17,7 @@ interface ImageGeneratorConfig {
   writtenTag: string;
 }
 
-const toArrayBuffer = (buffer: Buffer): ArrayBuffer =>
-  buffer.buffer.slice(buffer.byteOffset, buffer.byteOffset + buffer.byteLength);
+const toArrayBuffer = (buffer: Buffer): ArrayBuffer => new Uint8Array(buffer).buffer;
 
 const loadFonts = async (): Promise<{ display: ArrayBuffer; body: ArrayBuffer; light: ArrayBuffer }> => {
   const [display, body, light] = await Promise.all([
@@ -45,7 +44,7 @@ export const generateOGImage = async ({
   const truncatedDescription = description.split(" ").slice(0, 30).join(" ");
   const fonts = await loadFonts();
 
-  const component = await renderToStringAsync(() =>
+  const component = renderToString(() =>
     ImageTemplate({
       author: "Misael Taveras",
       description:

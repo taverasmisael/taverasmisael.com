@@ -72,7 +72,7 @@ const copyText = {
   translations={translations}
 >
   <main
-    class="bg-gradient-to-b dark:gradient-gray-slate lg:gradient-blue-transparent dark:bg-gradient-to-t lg:bg-gradient-to-r dark:lg:bg-gradient-to-t"
+    class="bg-linear-to-b/srgb lg:bg-linear-to-r/srgb lg:gradient-blue-transparent dark:bg-linear-to-t/srgb dark:gradient-gray-slate dark:lg:bg-linear-to-t/srgb"
   >
     <div class="container mx-auto h-full min-h-screen">
       <div class="size-full min-h-screen">
@@ -81,13 +81,13 @@ const copyText = {
           <FullWidthBlock
             withContainer
             containerClass="h-full"
-            class="h-full items-center bg-blue-200 dark:bg-transparent lg:bg-transparent"
+            class="h-full items-center bg-blue-200 lg:bg-transparent dark:bg-transparent"
             resetAt="lg"
           >
-            <div class="prose grid h-full items-center dark:prose-invert xl:prose-lg">
+            <div class="prose grid h-full items-center xl:prose-lg dark:prose-invert">
               <div>
                 <h1 class="text-5xl text-blue-800 dark:text-blue-100">{frontmatter.title}</h1>
-                <p class="m-0 text-xl text-slate-600 dark:text-slate-400">{frontmatter.description}</p>
+                <p class="text-xl text-slate-600 max-xl:m-0! dark:text-slate-400">{frontmatter.description}</p>
                 <slot />
               </div>
             </div>

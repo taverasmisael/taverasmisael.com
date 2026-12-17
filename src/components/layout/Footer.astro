@@ -16,14 +16,12 @@ interface Props {
 
 const { lang, translations: propTranslations } = Astro.props;
 
-/* eslint-disable @typescript-eslint/no-unsafe-assignment */
 const social = [
   { href: "https://twitter.com/taverasmisael", text: "Twitter", icon: TwitterLogo },
   { href: "https://www.linkedin.com/in/taverasmisael/", text: "LinkedIn", icon: LinkedInLogo },
   { href: "https://github.com/taverasmisael", text: "GitHub", icon: GitHubLogo },
   { href: getLocalizedPage(lang, "feed"), text: "RSS", icon: RSSFeedLogo },
 ];
-/* eslint-enable @typescript-eslint/no-unsafe-assignment */
 
 const year = new Date().getFullYear();
 const t = await useTranslation(lang);
@@ -52,7 +50,7 @@ const copyText = {
 ---
 
 <footer
-  class="container mx-auto border-t border-slate-200/50 px-2 py-6 text-center dark:border-slate-700/50 sm:px-6 sm:text-left"
+  class="container mx-auto border-t border-slate-200/50 px-2 py-6 text-center sm:px-6 sm:text-left dark:border-slate-700/50"
 >
   <div class="flex items-center justify-center gap-4 pb-6 sm:justify-between">
     <ThemeSelector localeStrings={copyText.themeSelector} client:visible />
@@ -70,22 +68,17 @@ const copyText = {
         {copyText.copyright} ©️{year} - <strong class="font-semibold">Misael Taveras</strong>
       </p>
       <div class="flex items-center justify-center gap-4">
-        {
-          social.map(link => (
-            <a
-              href={link.href}
-              target="_blank"
-              class="p-2 hover:text-slate-800 dark:hover:text-blue-50"
-              target="_blank"
-            >
-              <span class="sr-only">{link.text}</span>
-              <link.icon class="w-6 sm:w-5" />
-            </a>
-          ))
-        }
+        {social.map(link => <a
+          href={link.href}
+          target="_blank"
+          class="p-2 hover:text-slate-800 dark:hover:text-blue-50"
+        >
+          <span class="sr-only">{link.text}</span>
+          <link.icon class="w-6 sm:w-5" />
+        </a>)}
       </div>
     </div>
-    <p class="block pt-2 text-slate-700 dark:text-slate-300 sm:hidden">
+    <p class="block pt-2 text-slate-700 sm:hidden dark:text-slate-300">
       <strong class="font-semibold">Misael Taveras</strong> ©️{year}
     </p>
   </div>

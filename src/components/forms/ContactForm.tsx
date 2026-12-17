@@ -1,7 +1,6 @@
-import { For, Show, createSignal, createMemo } from "solid-js";
-import { createStore } from "solid-js/store";
+import { For, Show, createSignal, createMemo, createStore, snapshot, untrack } from "solid-js";
 import type { Language } from "@/utils/i18n";
-import { contactFormScheme, validReasons, ContactFormError, type ContactForm } from "@/utils/contactForm";
+import { parseContactForm, validReasons, ContactFormError, type ContactForm } from "@/utils/contactForm";
 
 interface Props {
   lang: Language;
@@ -23,7 +22,7 @@ interface Props {
 }
 
 const baseFormControlClasses =
-  "w-full rounded-md border bg-white p-4 shadow focus:outline-none focus:ring dark:bg-gray-900";
+  "w-full rounded-md border bg-white p-4 shadow-sm focus:outline-hidden focus:ring-3 dark:bg-gray-900";
 const pristineFormControlClasses = "ring-blue-100 border-blue-50 dark:border-slate-800 dark:ring-slate-700";
 const errorFormControlClasses = "ring-red-100 border-red-50 dark:border-red-500 dark:ring-red-500";
 const textareaClasses = `${baseFormControlClasses} resize-none scroll-m-6`;
@@ -56,25 +55,39 @@ const emptyForm = {
 export default function ContactForm(props: Props) {
   const [showSuccess, setShowSuccess] = createSignal(false);
   const [formState, setFormState] = createStore<FormState>({
-    errors: emptyErrors,
+    errors: { ...emptyErrors },
     submitting: false,
     submitError: false,
   });
-  const [formData, setFormData] = createStore<ContactForm>({ ...emptyForm, lang: props.lang });
+  // The inputs are uncontrolled on purpose: Solid writes every `value` again when any other binding next to it changes,
+  // which erases what the user (or the browser autofill) typed but has not committed yet.
+  const [formData, setFormData] = createStore<ContactForm>({ ...emptyForm, lang: untrack(() => props.lang) });
   const showFormMessage = createMemo(() => showSuccess() || formState.submitError);
   const formMessageKey = createMemo(() => (showSuccess() ? "contact.success" : "contact.error"));
+
+  const updateFormData = (data: Partial<ContactForm>) =>
+    setFormData(s => {
+      Object.assign(s, data);
+    });
+
+  const updateFormState = (state: Partial<FormState>) =>
+    setFormState(s => {
+      Object.assign(s, state);
+    });
 
   const onChange = (event: Event) => {
     const input = event.currentTarget as HTMLInputElement;
     const { name, value } = input;
-    setFormData({ [name]: value });
-    setFormState(s => ({ ...s, errors: { ...s.errors, [name as keyof ContactFormError]: "" } }));
+    updateFormData({ [name]: value });
+    setFormState(s => {
+      s.errors[name as keyof ContactForm] = "";
+    });
     setShowSuccess(false);
   };
 
   const resetForm = (form: HTMLFormElement) => {
     form.reset();
-    setFormData({ ...emptyForm, lang: props.lang });
+    updateFormData({ ...emptyForm, lang: props.lang });
   };
 
   const handleSubmit = (event: SubmitEvent) => {
@@ -88,10 +101,10 @@ export default function ContactForm(props: Props) {
   };
 
   const onSubmitForm = async (form: HTMLFormElement) => {
-    setFormState({ submitting: true, errors: emptyErrors, submitError: false });
+    updateFormState({ submitting: true, errors: { ...emptyErrors }, submitError: false });
     setShowSuccess(false);
     try {
-      const parsedData = contactFormScheme.safeParse(formData);
+      const parsedData = parseContactForm(snapshot(formData));
 
       if (!parsedData.success) throw new ContactFormError(parsedData.error);
 
@@ -102,22 +115,22 @@ export default function ContactForm(props: Props) {
       if (e instanceof ContactFormError) {
         const useTranslation = await import("@/utils/i18n").then(({ useTranslation }) => useTranslation);
         const t = await useTranslation(props.lang);
-        setFormState({ errors: e.getMessages(t) });
+        updateFormState({ errors: { ...emptyErrors, ...e.getMessages(t) } });
         if (e.errors.nationality) {
           resetForm(form);
         } else {
           (form.elements.namedItem(e.getFirstErrorKey() as string) as HTMLInputElement).focus();
         }
       } else {
-        setFormState({ submitError: true });
+        updateFormState({ submitError: true });
       }
     } finally {
-      setFormState({ submitting: false });
+      updateFormState({ submitting: false });
     }
   };
 
   return (
-    <form id="contact-form" onSubmit={handleSubmit} class="container relative mx-auto space-y-8">
+    <form id="contact-form" onSubmit={handleSubmit} class="relative container mx-auto space-y-8">
       <div class="flex w-full flex-col gap-8 md:flex-row">
         <div class="flex-1">
           <div class="mb-4 flex items-center gap-3">
@@ -134,13 +147,14 @@ export default function ContactForm(props: Props) {
             id="name"
             name="name"
             type="text"
-            class={baseFormControlClasses}
+            class={[
+              baseFormControlClasses,
+              {
+                [pristineFormControlClasses]: !formState.errors.name,
+                [errorFormControlClasses]: !!formState.errors.name,
+              },
+            ]}
             onChange={onChange}
-            value={formData.name}
-            classList={{
-              [pristineFormControlClasses]: !formState.errors.name,
-              [errorFormControlClasses]: !!formState.errors.name,
-            }}
             placeholder="Theodore Evelyn Mosby"
           />
         </div>
@@ -160,12 +174,13 @@ export default function ContactForm(props: Props) {
             name="email"
             type="email"
             onChange={onChange}
-            value={formData.email}
-            class={baseFormControlClasses}
-            classList={{
-              [pristineFormControlClasses]: !formState.errors.email,
-              [errorFormControlClasses]: !!formState.errors.email,
-            }}
+            class={[
+              baseFormControlClasses,
+              {
+                [pristineFormControlClasses]: !formState.errors.email,
+                [errorFormControlClasses]: !!formState.errors.email,
+              },
+            ]}
             placeholder="tmosby@gnb.com"
           />
         </div>
@@ -185,16 +200,17 @@ export default function ContactForm(props: Props) {
           id="reason"
           name="reason"
           onChange={onChange}
-          value={formData.reason}
-          class={selectClasses}
+          class={[
+            selectClasses,
+            {
+              [pristineFormControlClasses]: !formState.errors.reason,
+              [errorFormControlClasses]: !!formState.errors.reason,
+            },
+          ]}
           style={{
             "background-image": `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' viewBox='0 0 16 16'%3E%3Cpath stroke='%239ea4b0' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M4 6l4 4 4-4'/%3E%3C/svg%3E")`,
             "background-repeat": "no-repeat",
             "background-position": "right 1rem center",
-          }}
-          classList={{
-            [pristineFormControlClasses]: !formState.errors.reason,
-            [errorFormControlClasses]: !!formState.errors.reason,
           }}
         >
           <option value="" disabled selected>
@@ -205,7 +221,7 @@ export default function ContactForm(props: Props) {
           </For>
         </select>
       </div>
-      <div class="block">
+      <div class="mb-2 block">
         <div class="mb-4 flex items-center gap-3">
           <label for="message" class="block font-semibold">
             {props.localeString.message}
@@ -220,32 +236,35 @@ export default function ContactForm(props: Props) {
           id="message"
           name="message"
           onChange={onChange}
-          value={formData.message}
-          class={textareaClasses}
-          classList={{
-            [pristineFormControlClasses]: !formState.errors.message,
-            [errorFormControlClasses]: !!formState.errors.message,
-          }}
+          class={[
+            textareaClasses,
+            {
+              [pristineFormControlClasses]: !formState.errors.message,
+              [errorFormControlClasses]: !!formState.errors.message,
+            },
+          ]}
           rows="8"
           placeholder={props.localeString.messagePlaceholder}
         ></textarea>
       </div>
-      <p class="!mt-2 pl-2 text-xs">{props.localeString.disclaimer}</p>
-      <div class="flex items-center gap-4">
+      <p class="mt-2! pl-2 text-xs">{props.localeString.disclaimer}</p>
+      <div class="mb-0 flex items-center gap-4">
         <button
           disabled={formState.submitting}
           type="submit"
-          class="block rounded-md bg-blue-200 px-6 py-3 font-semibold shadow transition-colors focus:bg-blue-200/80 focus:outline-none focus:ring focus:ring-blue-200 enabled:hover:bg-blue-200/80 enabled:active:bg-blue-300/50 disabled:cursor-not-allowed disabled:opacity-80 dark:bg-slate-800 dark:text-white dark:focus:bg-slate-700 dark:focus:ring-slate-600 enabled:dark:hover:bg-slate-800/80 enabled:dark:active:bg-slate-700"
+          class="block rounded-md bg-blue-200 px-6 py-3 font-semibold shadow-sm transition-colors focus:bg-blue-200/80 focus:ring-3 focus:ring-blue-200 focus:outline-hidden enabled:hover:bg-blue-200/80 enabled:active:bg-blue-300/50 disabled:cursor-not-allowed disabled:opacity-80 dark:bg-slate-800 dark:text-white dark:focus:bg-slate-700 dark:focus:ring-slate-600 dark:enabled:hover:bg-slate-800/80 dark:enabled:active:bg-slate-700"
         >
           {formState.submitting ? props.localeString.submitting : props.localeString.submit}
         </button>
         <div
           aria-live="polite"
-          class="text-sm"
-          classList={{
-            "text-blue-950 dark:text-blue-100": showSuccess(),
-            "text-red-500 dark:text-red-200": formState.submitError,
-          }}
+          class={[
+            "text-sm",
+            {
+              "text-blue-950 dark:text-blue-100": showSuccess(),
+              "text-red-500 dark:text-red-200": formState.submitError,
+            },
+          ]}
         >
           <Show when={showFormMessage()}>
             <p>{formMessageKey().includes("success") ? props.localeString.success : props.localeString.error}</p>
@@ -259,7 +278,7 @@ export default function ContactForm(props: Props) {
         aria-label="SUPER IMPORTANT"
         class="hidden"
         autocomplete="false"
-        tabIndex={-1}
+        tabindex={-1}
       />
     </form>
   );

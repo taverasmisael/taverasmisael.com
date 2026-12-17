@@ -15,8 +15,8 @@ const collectionName = getCollectionName(collection);
 if (!collectionName || collectionName !== "blog") {
   return Astro.redirect(`/404?from=${slug}`);
 }
-const postFound = await getCollection(collectionName, ({ slug }) => slug.includes(name));
-const knownPostURL = postFound.length ? getEntryURL(collectionName, postFound[0].slug) : null;
+const postFound = await getCollection(collectionName, ({ id }) => id.includes(name));
+const knownPostURL = postFound.length ? getEntryURL(collectionName, postFound[0].id) : null;
 // KI: To supress `astro:check` warning -- https://github.com/withastro/language-tools/issues/476
 console.log(`knownPostURL: ${knownPostURL}`);
 return knownPostURL ? Astro.redirect(knownPostURL, 301 /* Moved Permanently */) : Astro.redirect(`/404?from=${slug}`);

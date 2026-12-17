@@ -15,7 +15,7 @@ export async function GET() {
     lang: meta.lang,
     tags: entry.data.tags,
     imageUrl: slugToCanonical(getEntryURL("blog", `${entry.id}/image.png`)),
-    body: sliceStr(removeMD(entry.body, { useImgAltText: false }).replaceAll(/\n\n/g, " "), 0, 8000),
+    body: sliceStr(removeMD(entry.body ?? "", { useImgAltText: false }).replaceAll(/\n\n/g, " "), 0, 8000),
   }));
 
   const res = new Response(JSON.stringify(items), {

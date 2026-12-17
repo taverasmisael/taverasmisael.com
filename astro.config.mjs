@@ -2,13 +2,15 @@ import { loadEnv } from "vite";
 import { defineConfig, envField } from "astro/config";
 import path from "node:path";
 import { createRequire } from "node:module";
-import tailwind from "@astrojs/tailwind";
+import tailwindcss from "@tailwindcss/vite";
+import { rehypeHeadingIds, unified } from "@astrojs/markdown-remark";
 import mdx from "@astrojs/mdx";
 import solidjs from "@astrojs/solid-js";
-import vercel from "@astrojs/vercel/serverless";
+import vercel from "@astrojs/vercel";
 import node from "@astrojs/node";
 import { sitemap } from "./integrations/sitemap";
 import { algolia } from "./integrations/algolia";
+import { trimHeadingIds } from "./integrations/trimHeadingIds";
 
 const env = loadEnv(import.meta.env.MODE, process.cwd(), "") || process.env;
 const site = env.PUBLIC_SITE_URL || `https://${env.VERCEL_URL}/` || "https://localhost:4321/";
@@ -37,24 +39,38 @@ const algoliaIntegration = localBuild =>
       ]
     : [];
 
+// Astro only trusts the request's host if it's listed here, otherwise `Astro.url.origin` (used for canonical,
+// alternate and OpenGraph URLs) falls back to "localhost".
+const allowedDomains = [
+  new URL(site).hostname,
+  env.VERCEL_URL,
+  env.VERCEL_BRANCH_URL,
+  env.VERCEL_PROJECT_PRODUCTION_URL,
+]
+  .filter(Boolean)
+  .map(hostname => ({ hostname }));
+
 export default defineConfig({
   adapter,
   site,
+  security: { allowedDomains },
   build: { inlineStylesheets: "auto" },
   compressHTML: true,
   prefetch: true,
   integrations: [
-    tailwind(),
     mdx(),
     solidjs(),
     sitemap({ name: "sitemap-static.xml", ignoredPaths: [`/${algoliaOutputName}`] }),
     ...algoliaIntegration(env.LOCAL_BUILD),
   ],
   markdown: {
+    // Astro's new default processor generates different punctuation and markup
+    processor: unified({ rehypePlugins: [rehypeHeadingIds, trimHeadingIds] }),
     shikiConfig: { theme: "css-variables" },
   },
   output: "server",
   vite: {
+    plugins: [tailwindcss()],
     define: {
       __OG_FONT_DISPLAY_PATH__: JSON.stringify(ogFontPaths.display),
       __OG_FONT_BODY_PATH__: JSON.stringify(ogFontPaths.body),
@@ -62,7 +78,11 @@ export default defineConfig({
     },
     ssr: { external: ["@resvg/resvg-js"] },
     optimizeDeps: { exclude: ["@resvg/resvg-js"] },
-    build: { rollupOptions: { external: ["@resvg/resvg-js"] } },
+    build: {
+      // Same browsers Tailwind CSS 4 supports, keeps vendor prefixes such as `-webkit-backdrop-filter`
+      cssTarget: ["chrome111", "edge111", "firefox128", "safari16.4", "ios16.4"],
+      rolldownOptions: { external: ["@resvg/resvg-js"] },
+    },
   },
   env: {
     validateSecrets: true,
@@ -76,7 +96,12 @@ export default defineConfig({
       ALGOLIA_APP_ID: envField.string({ context: "server", access: "public", min: 1 }),
       ALGOLIA_API_KEY: envField.string({ context: "server", access: "public", min: 1 }),
       ALGOLIA_INDEX_NAME: envField.string({ context: "server", access: "public", min: 1 }),
-      VERCEL_GIT_COMMIT_SHA: envField.string({ context: "server", access: "public", optional: true, default: "DEVMODE" }),
+      VERCEL_GIT_COMMIT_SHA: envField.string({
+        context: "server",
+        access: "public",
+        optional: true,
+        default: "DEVMODE",
+      }),
     },
   },
 });

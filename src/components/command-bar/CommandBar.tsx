@@ -1,15 +1,12 @@
-import { Dialog } from "@kobalte/core";
+import * as Dialog from "@kobalte/core/dialog";
 import { debounce } from "@solid-primitives/scheduled";
-import { createFetch, withAbort, withCatchAll, fetchRequest } from "@solid-primitives/fetch";
-import { Show, createSignal, onCleanup, createEffect, createMemo } from "solid-js";
+import { Show, createSignal, createEffect, createMemo } from "solid-js";
 import { commandBarState, hideCommandBar, showCommandBar } from "@/stores/command-bar.store";
 import { getEntryURL } from "@/utils/content/client";
 import SearchResults from "./SearchResults";
 import type { CommandBarItem, CommandBarLinkItem } from "./command-bar-item.type";
 import { createComboboxStore } from "@/stores/combobox";
-import { withMapper } from "./withMapper";
-
-const fetcher = fetchRequest();
+import { createSearch } from "./createSearch";
 
 type CommandBarProps = {
   localeStrings: {
@@ -25,22 +22,19 @@ type CommandBarProps = {
 };
 
 export default function CommandBar(props: CommandBarProps) {
-  let inputRef: HTMLInputElement;
-  let contentRef: HTMLDivElement;
+  let inputRef: HTMLInputElement | undefined;
   const [command, setCommand] = createSignal<string>();
 
   // eslint-disable-next-line @typescript-eslint/no-non-null-assertion -- we check for undefined in the ternary
   const requestURL = createMemo(() => (command() ? `/api/search?query=${command()!}` : undefined));
 
-  const [results, { abort }] = createFetch<CommandBarItem[]>(requestURL, { ...fetcher }, [
-    withCatchAll(),
-    withAbort(),
-    withMapper(mapSearchResponse),
-  ]);
+  const { status, items, search, abort } = createSearch<SearchResponse, CommandBarItem>(mapSearchResponse);
+
+  createEffect(requestURL, url => void search(url));
 
   const comboboxStore = createComboboxStore<CommandBarItem>([]);
 
-  createEffect(() => comboboxStore.setItems(results() ?? []));
+  createEffect(items, results => comboboxStore.setItems(results));
 
   const setCommandDebounced = debounce((v?: string) => setCommand(v), 500);
 
@@ -53,7 +47,7 @@ export default function CommandBar(props: CommandBarProps) {
     if (v) {
       showCommandBar();
     } else {
-      if (abort) abort();
+      abort();
       hideCommandBar();
       setCommandDebounced();
     }
@@ -94,28 +88,22 @@ export default function CommandBar(props: CommandBarProps) {
   const onOpenAutoFocus = (e: Event) => {
     e.preventDefault();
     inputRef?.focus();
-
-    // This can't be onMount nor onOpen because the dialog is not yet in the DOM
-    if (contentRef) contentRef.addEventListener("keydown", handleKeyDown);
-    onCleanup(() => {
-      if (contentRef) contentRef.removeEventListener("keydown", handleKeyDown);
-    });
   };
 
   return (
     <Dialog.Root open={commandBarState.isVisible} onOpenChange={handleOpenChange}>
       <Dialog.Portal>
-        <Dialog.Overlay class="fixed inset-0 z-50 bg-gray-950/70 backdrop-blur-sm" />
+        <Dialog.Overlay class="fixed inset-0 z-50 bg-gray-950/70 backdrop-blur-xs" />
         <div class="fixed inset-0 z-50">
-          <Dialog.Content ref={e => (contentRef = e)} onOpenAutoFocus={onOpenAutoFocus} class="contents">
+          <Dialog.Content onKeyDown={handleKeyDown} onOpenAutoFocus={onOpenAutoFocus} class="contents">
             <div class="sr-only">
               <Dialog.Title>{props.localeStrings.search}</Dialog.Title>
               <Dialog.Description>{props.localeStrings.searchPlaceholder}</Dialog.Description>
             </div>
             <div class="p-4 md:translate-y-32">
-              <div class="container mx-auto h-fit w-full max-w-4xl rounded border-slate-100 bg-blue-50 p-2 shadow-xl dark:border-gray-900 dark:bg-gray-950 md:p-4">
-                <div class="relative flex w-full overflow-hidden rounded bg-white ring-blue-100 focus-within:ring-2 dark:bg-gray-900 dark:ring-gray-800">
-                  <div class="flex items-center justify-center pl-2 pr-0 text-slate-600 dark:text-blue-50 md:pl-4">
+              <div class="container mx-auto h-fit w-full max-w-4xl rounded-sm border-slate-100 bg-blue-50 p-2 shadow-xl md:p-4 dark:border-gray-900 dark:bg-gray-950">
+                <div class="relative flex w-full overflow-hidden rounded-sm bg-white ring-blue-100 focus-within:ring-2 dark:bg-gray-900 dark:ring-gray-800">
+                  <div class="flex items-center justify-center pr-0 pl-2 text-slate-600 md:pl-4 dark:text-blue-50">
                     <svg
                       class="w-6"
                       fill="none"
@@ -136,34 +124,34 @@ export default function CommandBar(props: CommandBarProps) {
                     ref={r => (inputRef = r)}
                     aria-label={props.localeStrings.search}
                     placeholder={props.localeStrings.searchPlaceholder}
-                    aria-activeDescendant={comboboxStore.getSelectedItem()?.id}
+                    aria-activedescendant={comboboxStore.getSelectedItem()?.id}
                     enterkeyhint="go"
-                    spellcheck={false}
+                    spellcheck="false"
                     id="command-bar-input"
                     name="command-bar-input"
-                    class="flex-1 appearance-none bg-white p-2 text-slate-900 placeholder:text-slate-400 focus:outline-none dark:bg-transparent dark:text-blue-50 dark:placeholder:text-gray-300 md:p-4"
+                    class="flex-1 appearance-none bg-white p-2 text-slate-900 placeholder:text-slate-400 focus:outline-hidden md:p-4 dark:bg-transparent dark:text-blue-50 dark:placeholder:text-gray-300"
                     role="combobox"
                     aria-controls="search-results"
                     aria-autocomplete="list"
                     autocomplete="off"
-                    autoCapitalize="none"
+                    autocapitalize="none"
                     autocorrect="off"
                     type="text"
                     onInput={onCommandChange}
                   />
-                  <Dialog.CloseButton class="inline-block bg-blue-100 p-2 px-3 font-light dark:bg-gray-800 md:hidden">
+                  <Dialog.CloseButton class="inline-block bg-blue-100 p-2 px-3 font-light md:hidden dark:bg-gray-800">
                     {props.localeStrings.cancel}
                   </Dialog.CloseButton>
                 </div>
                 <Show when={command()}>
                   <SearchResults
                     selected={comboboxStore.getSelectedItem}
-                    isLoading={results.loading}
-                    isError={!!results.error}
+                    isLoading={status() === "loading"}
+                    isError={status() === "error"}
                     errorMessage={props.localeStrings.error}
                     loadingMessage={props.localeStrings.loading}
                     emptyMessage={props.localeStrings.empty}
-                    items={results() ?? []}
+                    items={items()}
                   />
                 </Show>
                 <Show when={command()}>
@@ -180,7 +168,7 @@ export default function CommandBar(props: CommandBarProps) {
               </div>
             </div>
             <Dialog.CloseButton
-              class="fixed right-8 top-6 hidden rounded-full bg-slate-950/30 p-2 text-slate-50 md:block"
+              class="fixed top-6 right-8 hidden rounded-full bg-slate-950/30 p-2 text-slate-50 md:block"
               aria-label={props.localeStrings.close}
             >
               <svg

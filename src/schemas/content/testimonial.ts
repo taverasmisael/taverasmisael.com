@@ -1,4 +1,5 @@
-import { defineCollection, z } from "astro:content";
+import { defineCollection } from "astro:content";
+import { z } from "astro/zod";
 import { glob } from "astro/loaders";
 
 // This is to hel give credit to any amazing people who helped with the site.
@@ -10,7 +11,7 @@ export const testimonialCollection = defineCollection({
     z.object({
       name: z.string().min(1),
       title: z.string().min(1),
-      link: z.string().url(),
+      link: z.url(),
       image: image(),
       quote: z.string().min(1),
     }),

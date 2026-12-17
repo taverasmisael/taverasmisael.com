@@ -28,7 +28,7 @@ export async function GET({ params }: { params: Record<string, string> }) {
     const resvg = new Resvg(svg, { fitTo: { mode: "width", value: WIDTH } });
     const png = resvg.render().asPng();
 
-    return new Response(png, { status: 200, headers: { "Content-Type": "image/png" } });
+    return new Response(new Uint8Array(png), { status: 200, headers: { "Content-Type": "image/png" } });
   } catch (e) {
     console.log(e);
     return new Response("SOMETHING WENT WRONG", { status: 500 });

@@ -1,4 +1,4 @@
-import { Show, onMount } from "solid-js";
+import { Show, onSettled } from "solid-js";
 import type { Language } from "@/utils/i18n";
 import type { TestimonialEntry } from "@/utils/content";
 import TestimonialPlayer from "./Player";
@@ -11,13 +11,13 @@ interface TestimonialsProps {
 }
 
 export default function Testimonials(props: TestimonialsProps) {
-  onMount(() => {
+  onSettled(() => {
     setTestimonials(props.items);
   });
 
   return (
     <section
-      class="testimonial mx-auto grid h-full max-w-lg bg-white p-4 shadow transition-all empty:hidden hover:shadow-slate-50 dark:bg-black dark:hover:shadow-slate-950"
+      class="testimonial mx-auto grid h-full max-w-lg bg-white p-4 shadow-sm transition-all empty:hidden hover:shadow-slate-50 dark:bg-black dark:hover:shadow-slate-950"
       style={{ "grid-template-rows": "1fr 50px" }}
     >
       <Show when={testimonialsState.testimonials.length}>
