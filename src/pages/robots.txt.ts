@@ -6,7 +6,6 @@ export function GET() {
 User-agent: *
 Allow: /
 Disallow: /api/
-Disallow: /algolia.json
 
 Sitemap: ${new URL("sitemap.xml", SITE).href}
   `.trim(),

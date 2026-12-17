@@ -43,7 +43,6 @@ const copyText = {
     error: t("ui", "commandbar.error"),
     loading: t("ui", "commandbar.loading"),
     empty: t("ui", "commandbar.empty"),
-    searchPoweredBy: t("messages", "search_powered_by"),
   },
 };
 ---
@@ -58,7 +57,6 @@ const copyText = {
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=2" />
     <meta name="theme-color" content="hsl(228, 84%, 5%)" media="(prefers-color-scheme: dark)" />
     <meta name="theme-color" content="hsl(0, 0, 100%)" />
-    <meta name="docsearch:language" content={lang} />
     <meta name="generator" content={Astro.generator} />
     <meta name="build" content={COMMIT_SHA.slice(0, 7)} />
     <title>{title}</title>
@@ -89,7 +87,7 @@ const copyText = {
   >
     <slot />
     <Footer lang={lang} translations={translations} />
-    <CommandBar localeStrings={copyText.commandBar} client:idle />
+    <CommandBar lang={lang} localeStrings={copyText.commandBar} client:idle />
     <slot name="post-footer" />
     <script src="./keyboard-shortcuts.ts"></script>
     <script is:inline>
