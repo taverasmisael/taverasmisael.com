@@ -14,10 +14,10 @@ const generateSitemapIndex = (hostname: string) => {
   return `<?xml version="1.0" encoding="UTF-8"?>
   <sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
     <sitemap>
-      <loc>${hostname}sitemap-entries.xml</loc>
+      <loc>${new URL("sitemap-entries.xml", hostname).href}</loc>
     </sitemap>
     <sitemap>
-      <loc>${hostname}sitemap-static.xml</loc>
+      <loc>${new URL("sitemap-static.xml", hostname).href}</loc>
     </sitemap>
   </sitemapindex>
   `;

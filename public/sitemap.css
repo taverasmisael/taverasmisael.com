@@ -1,0 +1,21 @@
+/* Browsers don't show the XML tree when a sitemap has `xhtml:link` tags, only plain text */
+:root {
+  color-scheme: light dark;
+  display: block;
+  padding: 2rem;
+  font:
+    1rem/1.75 ui-monospace,
+    Menlo,
+    Consolas,
+    monospace;
+}
+
+url {
+  display: list-item;
+  margin-left: 2rem;
+}
+
+changefreq,
+priority {
+  display: none;
+}

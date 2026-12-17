@@ -8,6 +8,7 @@ import type { AstroConfig, AstroIntegration, IntegrationResolvedRoute } from "as
 
 type SitemapItem = Pick<SitemapItemLoose, "url" | "lastmod" | "changefreq" | "priority" | "links">;
 
+import { addSitemapStylesheet } from "../src/utils/sitemapStylesheet";
 import { Logger } from "./utils/logger";
 
 interface SitemapConfig {
@@ -18,13 +19,13 @@ interface SitemapConfig {
 
 // NOTE: This is at least 180% faster than using something like zod
 const ignoreRSS = (page: string) => /rss(-\w{2})?(-\w{2})?.xml/.test(page);
-const ignoreSitemapIndex = (page: string) => /(sitemap-index.xml|sitemap.xml)/.test(page);
+const ignoreSitemaps = (page: string) => /^\/sitemap(-\w+)?\.xml$/.test(page);
 const ignoreImageFolder = (page: string) => /(_image)/.test(page);
 const ignoreStatusPages = (page: string) => /\/[0-9]{3}\/?$/.test(page);
 const ignoreAPI = (page: string) => page.startsWith("/api");
 const ignoreRobots = (page: string) => page === "/robots.txt";
 const sitemapFilters = complement(
-  anyPass([ignoreRSS, ignoreSitemapIndex, ignoreImageFolder, ignoreStatusPages, ignoreAPI, ignoreRobots]),
+  anyPass([ignoreRSS, ignoreSitemaps, ignoreImageFolder, ignoreStatusPages, ignoreAPI, ignoreRobots]),
 );
 
 export const INTEGRATION_NAME = "@taverasmisael/sitemaps";
@@ -94,7 +95,7 @@ export function sitemap({ name, customPaths = [], ignoredPaths = [] }: SitemapCo
           smStream.on("finish", () => logger.success("SM Sitemap finished successfully"));
 
           const buffer = await streamToPromise(smStream);
-          await writeFile(smPath, buffer);
+          await writeFile(smPath, addSitemapStylesheet(buffer.toString()));
         } else {
           logger.warn("No routes found to generate sitemap. Skipping...");
         }

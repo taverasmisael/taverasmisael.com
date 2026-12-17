@@ -43,7 +43,16 @@ export default defineConfig({
   build: { inlineStylesheets: "auto" },
   compressHTML: true,
   prefetch: true,
-  integrations: [mdx(), solidjs(), sitemap({ name: "sitemap-static.xml", ignoredPaths: ["/llms.txt"] })],
+  integrations: [
+    mdx(),
+    solidjs(),
+    sitemap({
+      name: "sitemap-static.xml",
+      // The blog lists come from a dynamic route, the integration can't find them
+      customPaths: ["/es/blog", "/en/blog"],
+      ignoredPaths: ["/llms.txt"],
+    }),
+  ],
   markdown: {
     // Astro's new default processor generates different punctuation and markup
     processor: unified({ rehypePlugins: [rehypeHeadingIds, trimHeadingIds] }),
