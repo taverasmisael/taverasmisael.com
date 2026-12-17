@@ -1,3 +1,9 @@
 allowBuilds:
   esbuild: true
   sharp: true
+
+# Security fixes that the parent packages don't allow yet. Remove each one when its parent catches up.
+overrides:
+  # tar 8 breaks `node-pre-gyp install`. Nothing here runs it: @vercel/nft only uses its path helpers.
+  "@mapbox/node-pre-gyp>tar": ^8.0.2
+  "@vercel/routing-utils>path-to-regexp": 6.3.0
