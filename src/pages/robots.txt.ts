@@ -1,14 +1,15 @@
 import { SITE } from "astro:env/client";
 
-export function get() {
-  return {
-    body: `
+export function GET() {
+  return new Response(
+    `
 User-agent: *
 Allow: /
 Disallow: /api/
 Disallow: /algolia.json
 
-Sitemap: ${SITE}sitemap.xml
+Sitemap: ${new URL("sitemap.xml", SITE).href}
   `.trim(),
-  };
+    { headers: { "Content-Type": "text/plain; charset=utf-8" } },
+  );
 }
