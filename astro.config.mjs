@@ -3,12 +3,14 @@ import { defineConfig, envField } from "astro/config";
 import path from "node:path";
 import { createRequire } from "node:module";
 import tailwindcss from "@tailwindcss/vite";
+import { rehypeHeadingIds, unified } from "@astrojs/markdown-remark";
 import mdx from "@astrojs/mdx";
 import solidjs from "@astrojs/solid-js";
 import vercel from "@astrojs/vercel";
 import node from "@astrojs/node";
 import { sitemap } from "./integrations/sitemap";
 import { algolia } from "./integrations/algolia";
+import { trimHeadingIds } from "./integrations/trimHeadingIds";
 
 const env = loadEnv(import.meta.env.MODE, process.cwd(), "") || process.env;
 const site = env.PUBLIC_SITE_URL || `https://${env.VERCEL_URL}/` || "https://localhost:4321/";
@@ -72,6 +74,8 @@ export default defineConfig({
     ...algoliaIntegration(env.LOCAL_BUILD),
   ],
   markdown: {
+    // Astro's new default processor generates different punctuation and markup
+    processor: unified({ rehypePlugins: [rehypeHeadingIds, trimHeadingIds] }),
     shikiConfig: { theme: "css-variables" },
   },
   output: "server",
@@ -84,7 +88,11 @@ export default defineConfig({
     },
     ssr: { external: ["@resvg/resvg-js"] },
     optimizeDeps: { exclude: ["@resvg/resvg-js"] },
-    build: { rollupOptions: { external: ["@resvg/resvg-js"] } },
+    build: {
+      // Same browsers Tailwind CSS 4 supports, keeps vendor prefixes such as `-webkit-backdrop-filter`
+      cssTarget: ["chrome111", "edge111", "firefox128", "safari16.4", "ios16.4"],
+      rolldownOptions: { external: ["@resvg/resvg-js"] },
+    },
   },
   env: {
     validateSecrets: true,
