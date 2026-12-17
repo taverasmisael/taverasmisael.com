@@ -5,7 +5,7 @@ import { createRequire } from "node:module";
 import tailwind from "@astrojs/tailwind";
 import mdx from "@astrojs/mdx";
 import solidjs from "@astrojs/solid-js";
-import vercel from "@astrojs/vercel/serverless";
+import vercel from "@astrojs/vercel";
 import node from "@astrojs/node";
 import { sitemap } from "./integrations/sitemap";
 import { algolia } from "./integrations/algolia";
@@ -37,9 +37,21 @@ const algoliaIntegration = localBuild =>
       ]
     : [];
 
+// Astro only trusts the request's host if it's listed here, otherwise `Astro.url.origin` (used for canonical,
+// alternate and OpenGraph URLs) falls back to "localhost".
+const allowedDomains = [
+  new URL(site).hostname,
+  env.VERCEL_URL,
+  env.VERCEL_BRANCH_URL,
+  env.VERCEL_PROJECT_PRODUCTION_URL,
+]
+  .filter(Boolean)
+  .map(hostname => ({ hostname }));
+
 export default defineConfig({
   adapter,
   site,
+  security: { allowedDomains },
   build: { inlineStylesheets: "auto" },
   compressHTML: true,
   prefetch: true,
