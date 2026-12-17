@@ -23,7 +23,7 @@ interface Props {
 }
 
 const baseFormControlClasses =
-  "w-full rounded-md border bg-white p-4 shadow focus:outline-none focus:ring dark:bg-gray-900";
+  "w-full rounded-md border bg-white p-4 shadow-sm focus:outline-hidden focus:ring-3 dark:bg-gray-900";
 const pristineFormControlClasses = "ring-blue-100 border-blue-50 dark:border-slate-800 dark:ring-slate-700";
 const errorFormControlClasses = "ring-red-100 border-red-50 dark:border-red-500 dark:ring-red-500";
 const textareaClasses = `${baseFormControlClasses} resize-none scroll-m-6`;
@@ -117,7 +117,7 @@ export default function ContactForm(props: Props) {
   };
 
   return (
-    <form id="contact-form" onSubmit={handleSubmit} class="container relative mx-auto space-y-8">
+    <form id="contact-form" onSubmit={handleSubmit} class="relative container mx-auto space-y-8">
       <div class="flex w-full flex-col gap-8 md:flex-row">
         <div class="flex-1">
           <div class="mb-4 flex items-center gap-3">
@@ -205,7 +205,7 @@ export default function ContactForm(props: Props) {
           </For>
         </select>
       </div>
-      <div class="block">
+      <div class="mb-2 block">
         <div class="mb-4 flex items-center gap-3">
           <label for="message" class="block font-semibold">
             {props.localeString.message}
@@ -230,12 +230,12 @@ export default function ContactForm(props: Props) {
           placeholder={props.localeString.messagePlaceholder}
         ></textarea>
       </div>
-      <p class="!mt-2 pl-2 text-xs">{props.localeString.disclaimer}</p>
-      <div class="flex items-center gap-4">
+      <p class="mt-2! pl-2 text-xs">{props.localeString.disclaimer}</p>
+      <div class="mb-0 flex items-center gap-4">
         <button
           disabled={formState.submitting}
           type="submit"
-          class="block rounded-md bg-blue-200 px-6 py-3 font-semibold shadow transition-colors focus:bg-blue-200/80 focus:outline-none focus:ring focus:ring-blue-200 enabled:hover:bg-blue-200/80 enabled:active:bg-blue-300/50 disabled:cursor-not-allowed disabled:opacity-80 dark:bg-slate-800 dark:text-white dark:focus:bg-slate-700 dark:focus:ring-slate-600 enabled:dark:hover:bg-slate-800/80 enabled:dark:active:bg-slate-700"
+          class="block rounded-md bg-blue-200 px-6 py-3 font-semibold shadow-sm transition-colors focus:bg-blue-200/80 focus:ring-3 focus:ring-blue-200 focus:outline-hidden enabled:hover:bg-blue-200/80 enabled:active:bg-blue-300/50 disabled:cursor-not-allowed disabled:opacity-80 dark:bg-slate-800 dark:text-white dark:focus:bg-slate-700 dark:focus:ring-slate-600 dark:enabled:hover:bg-slate-800/80 dark:enabled:active:bg-slate-700"
         >
           {formState.submitting ? props.localeString.submitting : props.localeString.submit}
         </button>

@@ -8,6 +8,6 @@ interface Props {
 const { class: className } = Astro.props;
 ---
 
-<FullWidthBlock withContainer class="!p-4 text-center" class:list={className}>
+<FullWidthBlock withContainer class="p-4! text-center" class:list={className}>
   <slot />
 </FullWidthBlock>

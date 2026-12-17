@@ -17,7 +17,7 @@ export default function Testimonials(props: TestimonialsProps) {
 
   return (
     <section
-      class="testimonial mx-auto grid h-full max-w-lg bg-white p-4 shadow transition-all empty:hidden hover:shadow-slate-50 dark:bg-black dark:hover:shadow-slate-950"
+      class="testimonial mx-auto grid h-full max-w-lg bg-white p-4 shadow-sm transition-all empty:hidden hover:shadow-slate-50 dark:bg-black dark:hover:shadow-slate-950"
       style={{ "grid-template-rows": "1fr 50px" }}
     >
       <Show when={testimonialsState.testimonials.length}>

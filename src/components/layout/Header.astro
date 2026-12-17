@@ -18,7 +18,7 @@ const t = await useTranslation(lang);
       <div class="grid flex-1 items-center md:grid-cols-6 md:gap-4 lg:grid-cols-4">
         <div class="flex shrink-0 items-center md:col-span-2 md:col-start-1 lg:col-span-1">
           <a
-            class="inline-block focus:outline-none focus:ring-1"
+            class="inline-block focus:ring-1 focus:outline-hidden"
             href={getLocalizedPage(lang, "home")}
             title={t("navigation", "go_home")}
           >
@@ -40,7 +40,7 @@ const t = await useTranslation(lang);
         <div class="insert-0 absolute right-1 flex items-center justify-self-end pr-2 md:relative md:right-0 lg:w-full">
           <button
             id="search-trigger"
-            class="bg-slate ml-auto items-center gap-4 rounded-md p-2 hover:bg-blue-100/40 focus:outline-none focus:ring-1 dark:hover:bg-gray-700/60 dark:hover:text-white lg:grid lg:w-3/4 lg:grid-cols-[1.5rem,_repeat(2,_minmax(0,_1fr))] lg:bg-slate-50 lg:px-4 lg:dark:bg-gray-700/40"
+            class="bg-slate ml-auto items-center gap-4 rounded-md p-2 hover:bg-blue-100/40 focus:ring-1 focus:outline-hidden lg:grid lg:w-3/4 lg:grid-cols-[1.5rem_repeat(2,minmax(0,1fr))] lg:bg-slate-50 lg:px-4 dark:hover:bg-gray-700/60 dark:hover:text-white lg:dark:bg-gray-700/40"
           >
             <svg
               class="size-6"

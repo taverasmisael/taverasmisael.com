@@ -1,0 +1,110 @@
+@import "tailwindcss" source("../..");
+@import "./palette.css";
+
+@plugin "@tailwindcss/typography";
+
+/* The theme is toggled with the `dark` class on <html> */
+@custom-variant dark (&:is(.dark *));
+/* v4 only applies `hover` on devices that can hover, keep it everywhere */
+@custom-variant hover (&:hover);
+
+@theme {
+  --font-sans:
+    "Inter Variable", ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol",
+    "Noto Color Emoji";
+  --font-display:
+    "Red Hat Display Variable", ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji",
+    "Segoe UI Symbol", "Noto Color Emoji";
+  --font-mono:
+    "Fira Code Variable", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New",
+    monospace;
+
+  /* v4 uses unitless line heights, which nested elements inherit differently */
+  --text-xs--line-height: 1rem;
+  --text-sm--line-height: 1.25rem;
+  --text-base--line-height: 1.5rem;
+  --text-lg--line-height: 1.75rem;
+  --text-xl--line-height: 1.75rem;
+  --text-2xl--line-height: 2rem;
+  --text-3xl--line-height: 2.25rem;
+  --text-4xl--line-height: 2.5rem;
+
+  --default-ring-color: rgb(59 130 246 / 0.5);
+
+  --animate-wiggle: wiggle 2500ms ease-in-out infinite;
+
+  @keyframes wiggle {
+    0%,
+    100% {
+      transform: rotate(-6deg);
+    }
+    50% {
+      transform: rotate(6deg);
+    }
+  }
+}
+
+/* Tailwind CSS v3 defaults that changed in v4 */
+@layer base {
+  *,
+  ::after,
+  ::before,
+  ::backdrop,
+  ::file-selector-button {
+    border-color: var(--color-gray-200, currentcolor);
+  }
+
+  input::placeholder,
+  textarea::placeholder {
+    color: var(--color-gray-400);
+  }
+
+  td,
+  th {
+    padding: 1px;
+  }
+
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+}
+
+/* Color stops for the `bg-linear-*` utilities. The position has to come first, it carries the direction. */
+@utility gradient-gray-slate {
+  --tw-gradient-stops: var(--tw-gradient-position), var(--color-gray-950) 60%, var(--color-slate-950);
+}
+
+@utility gradient-slate-slate {
+  --tw-gradient-stops: var(--tw-gradient-position), var(--color-slate-50) 60%, var(--color-slate-200);
+}
+
+@utility gradient-blue-transparent {
+  --tw-gradient-stops: var(--tw-gradient-position), var(--color-blue-200) 50%, transparent 0%;
+}
+
+/* Overrides for @tailwindcss/typography */
+@utility prose {
+  :where(blockquote):not(:where([class~="not-prose"], [class~="not-prose"] *)) {
+    font-style: normal;
+  }
+
+  :where(img):not(:where([class~="not-prose"], [class~="not-prose"] *)) {
+    border-radius: var(--radius-xs);
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  :where(pre code):not(:where([class~="not-prose"], [class~="not-prose"] *)) {
+    /* FiraCode looks better light */
+    font-weight: 300;
+  }
+
+  :where(h1, h2, h3, h4, h5, h6):not(:where([class~="not-prose"], [class~="not-prose"] *)) {
+    font-family: var(--font-display);
+  }
+
+  :where(h1, h2, h3, h4):not(:where([class~="not-prose"], [class~="not-prose"] *)) {
+    text-wrap: balance;
+  }
+}

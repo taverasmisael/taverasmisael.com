@@ -11,7 +11,7 @@ export default function LanguageSelector(props: LanguageSelectorProps) {
   return (
     <label
       for="lang-selector"
-      class="relative rounded-md bg-white shadow ring-1 ring-blue-50 focus-within:outline-none focus-within:ring dark:bg-gray-950 dark:ring-gray-900"
+      class="relative rounded-md bg-white shadow-sm ring-1 ring-blue-50 focus-within:ring-3 focus-within:outline-hidden dark:bg-gray-950 dark:ring-gray-900"
     >
       <span class="sr-only">{title}</span>
       <select
@@ -21,7 +21,7 @@ export default function LanguageSelector(props: LanguageSelectorProps) {
         title={title}
         disabled={shouldDisable()}
         value={value().id}
-        class="w-full appearance-none bg-transparent px-4 py-2 pr-10 focus:outline-none disabled:opacity-50 aria-expanded:ring-2"
+        class="w-full appearance-none bg-transparent px-4 py-2 pr-10 focus:outline-hidden disabled:opacity-50 aria-expanded:ring-2"
       >
         <For each={props.options}>
           {option => (
@@ -37,7 +37,7 @@ export default function LanguageSelector(props: LanguageSelectorProps) {
         viewBox="0 0 24 24"
         stroke-width="1.5"
         stroke="currentColor"
-        class="pointer-events-none absolute right-4 top-1/2 w-4 -translate-y-1/2 aria-disabled:opacity-50"
+        class="pointer-events-none absolute top-1/2 right-4 w-4 -translate-y-1/2 aria-disabled:opacity-50"
         aria-hidden="true"
         aria-disabled={shouldDisable()}
       >

@@ -23,7 +23,7 @@ export default function TestimonialsLyrics() {
 
   return (
     <div class={`mx-auto mb-8 max-h-80 w-full overflow-auto rounded-md p-6 ${colors().background}`}>
-      <div class={`m-auto max-w-xl text-2xl font-semibold leading-relaxed ${colors().inactive}`}>
+      <div class={`m-auto max-w-xl text-2xl leading-relaxed font-semibold ${colors().inactive}`}>
         <For each={getCurrentLines()}>
           {(line, i) => (
             <span

@@ -25,9 +25,9 @@ export default function TestimonialProgressBar() {
   onCleanup(() => clearInterval(timer));
 
   return (
-    <div class={`absolute -top-3 left-0 h-1 w-full overflow-hidden rounded bg-slate-100 dark:bg-slate-800`}>
+    <div class={`absolute -top-3 left-0 h-1 w-full overflow-hidden rounded-sm bg-slate-100 dark:bg-slate-800`}>
       <div
-        class={`absolute left-0 top-0 h-1 rounded opacity-80 transition-all ${getColors().background}`}
+        class={`absolute top-0 left-0 h-1 rounded-sm opacity-80 transition-all ${getColors().background}`}
         style={{ width: progress() }}
       ></div>
     </div>

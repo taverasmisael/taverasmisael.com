@@ -2,6 +2,7 @@ import js from "@eslint/js";
 import { defineConfig, globalIgnores } from "eslint/config";
 import prettier from "eslint-config-prettier";
 import astro from "eslint-plugin-astro";
+import tailwindcss from "eslint-plugin-tailwindcss";
 import globals from "globals";
 import tseslint from "typescript-eslint";
 
@@ -19,6 +20,14 @@ export default defineConfig([
         extraFileExtensions: [".astro"],
       },
     },
+  },
+  {
+    ...tailwindcss.configs.recommended,
+    files: ["**/*.ts", "**/*.tsx", "**/*.astro"],
+    // Satori reads these classes with its own Tailwind implementation
+    ignores: ["src/utils/content/open-graph/ImageTemplate.tsx"],
+    settings: { tailwindcss: { cssConfigPath: `${import.meta.dirname}/src/layouts/styles/tailwind.css` } },
+    rules: { ...tailwindcss.configs.recommended.rules, "tailwindcss/no-custom-classname": "off" },
   },
   {
     files: ["**/*.astro"],

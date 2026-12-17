@@ -2,7 +2,7 @@ import { loadEnv } from "vite";
 import { defineConfig, envField } from "astro/config";
 import path from "node:path";
 import { createRequire } from "node:module";
-import tailwind from "@astrojs/tailwind";
+import tailwindcss from "@tailwindcss/vite";
 import mdx from "@astrojs/mdx";
 import solidjs from "@astrojs/solid-js";
 import vercel from "@astrojs/vercel";
@@ -56,7 +56,6 @@ export default defineConfig({
   compressHTML: true,
   prefetch: true,
   integrations: [
-    tailwind(),
     mdx(),
     solidjs(),
     sitemap({ name: "sitemap-static.xml", ignoredPaths: [`/${algoliaOutputName}`] }),
@@ -67,6 +66,7 @@ export default defineConfig({
   },
   output: "server",
   vite: {
+    plugins: [tailwindcss()],
     define: {
       __OG_FONT_DISPLAY_PATH__: JSON.stringify(ogFontPaths.display),
       __OG_FONT_BODY_PATH__: JSON.stringify(ogFontPaths.body),
