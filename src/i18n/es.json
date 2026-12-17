@@ -35,6 +35,7 @@
     "more_about_me": "Más sobre mí",
     "download": "Descargar",
     "download_here": "Descarga aquí",
+    "try_extension": "Prueba Easy URL Copy",
     "view_all_posts": "Ver todos los artículos",
     "error": "Error",
     "commandbar.placeholder.search": "Buscar en el blog",
@@ -61,7 +62,7 @@
     "reading_translation_archive": "[NOTE]: esta KEY no se usa en español, porque es el lenguaje original",
     "incomplete_translation_disclaimer": "[NOTE]: esta KEY no se usa en español, porque es el lenguaje original",
     "cv_is_available_in": "Mi cv (en inglés) está disponible para",
-    "search_powered_by": "Resultados gracias a "
+    "extension_banner": "Hice una extensión de Chrome que copia URLs limpias, sin rastreadores."
   },
   "page_descriptions": {
     "blog": "Encuentra artículos sobre desarrollo web, tecnología, programación, diseño y más.",

@@ -18,6 +18,7 @@
     "astro:check": "astro check && tsc --noEmit",
     "format": "prettier -c .",
     "format:save": "prettier --write .",
+    "test": "node --test \"src/**/*.test.ts\"",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
     "format:fix": "pnpm format:save && pnpm run lint:fix"
@@ -39,7 +40,6 @@
     "@solid-primitives/scheduled": "^2.1.0",
     "@solidjs/web": "^2.0.5",
     "@tailwindcss/vite": "^4.3.5",
-    "algoliasearch": "^5.68.0",
     "astro": "^7.5.2",
     "canvas-confetti": "^1.9.4",
     "rambda": "^11.4.0",
@@ -69,7 +69,6 @@
     "satori": "^0.66.1",
     "sharp": "^0.35.6",
     "sitemap": "^10.0.0",
-    "string-byte-slice": "^3.0.1",
     "typescript-eslint": "^8.76.0",
     "typescript-plugin-css-modules": "^5.3.1",
     "vite": "^8.4.4"

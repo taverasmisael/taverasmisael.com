@@ -5,7 +5,9 @@ import { getLocalizedPage, useTranslation, type Language, LANGUAGES } from "@/ut
 import { getBlogEntry, slugToCanonical } from "@/utils/content";
 import FullWidthBlock from "@/components/content/FullWidthBlock.astro";
 import FeaturedPost from "@/components/content/FeaturedPost.astro";
+import PageBanner from "@/components/PageBanner.astro";
 import Testimonials from "@/components/Testimonials/Container.astro";
+import { getEasyCopyUrlPagePath } from "@/constants/easy-copy-url";
 import ProfilePic from "@/assets/images/profile.webp";
 interface Props {
   lang: Language;
@@ -42,6 +44,10 @@ const t = await useTranslation(lang);
   translations={translations}
 >
   <main class="container mx-auto w-full px-8">
+    <PageBanner class="bg-blue-950 text-sm text-blue-100 dark:bg-slate-900">
+      {t("messages", "extension_banner")}
+      {" "}<a href={getEasyCopyUrlPagePath(lang)} class="font-semibold underline">{t("ui", "try_extension")}</a>.
+    </PageBanner>
     <FullWidthBlock
       withContainer
       class="overflow-hidden bg-linear-to-tl/srgb from-blue-100 to-blue-200 text-xl leading-8 text-slate-800 shadow-sm lg:py-32 dark:bg-slate-950 dark:from-slate-900 dark:to-slate-950 dark:text-slate-300"

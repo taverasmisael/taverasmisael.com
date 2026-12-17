@@ -2,7 +2,7 @@
 import { render } from "astro:content";
 import Admonition from "@/components/content/Admonition/Admonition.astro";
 import Layout from "@/layouts/Entry.astro";
-import { getBlogEntry, slugToCanonical } from "@/utils/content";
+import { getBlogEntry, getEntryURL, slugToCanonical } from "@/utils/content";
 import PostTranslations from "@/components/PostTranslations.astro";
 import type { Language } from "@/utils/i18n";
 import "@fontsource-variable/fira-code";
@@ -34,6 +34,7 @@ const components = { Admonition: Admonition };
   image={imageURL}
   ogType="article"
 >
+  <link slot="head" rel="alternate" type="text/markdown" href={`${getEntryURL("blog", entry.id)}.md`} />
   <main class="mx-auto prose mt-4 mb-12 px-4 prose-gray lg:prose-lg 2xl:prose-xl dark:prose-invert">
     <div class="not-prose">
       {!!translations.length && <PostTranslations lang={meta.lang} translations={translations} />}

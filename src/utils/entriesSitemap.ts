@@ -11,26 +11,28 @@ export async function createEntriesSitemap(hostname: string) {
   const sitemapStream = new SitemapStream({ hostname });
   const blogCollection = await getCollection("blog");
   const blogEntries = blogCollection.map(e => {
-    const [lang] = e.id.split("/") as [Language, string];
+    const [lang, slug] = e.id.split("/") as [Language, string];
     return {
       id: e.id,
       lang,
+      slug,
       url: getEntryURL("blog", e.id),
       date: e.data.date.toISOString(),
     };
   });
 
   const blogItems = blogEntries.map<SitemapItem>(entry => {
-    const { lang, id } = entry;
-    const translationsEntities = blogEntries.filter(e => e.lang !== lang && e.id === id);
+    // Each language has to list all of them, itself included
+    const translations = blogEntries.filter(e => e.slug === entry.slug);
 
     return {
       ...entry,
       changefreq: EnumChangefreq.MONTHLY,
       priority: 0.6,
-      links: translationsEntities,
+      links: translations.length > 1 ? translations.map(({ lang, url }) => ({ lang, url })) : [],
     } satisfies SitemapItem;
   });
 
-  return streamToPromise(Readable.from(blogItems).pipe(sitemapStream));
+  const sitemap = await streamToPromise(Readable.from(blogItems).pipe(sitemapStream));
+  return sitemap.toString();
 }

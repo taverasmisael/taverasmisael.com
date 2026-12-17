@@ -55,3 +55,12 @@
   /* box-shadow: 0 1px 3px 0 #020617, 0 1px 2px -1px #020617; */
   box-shadow: 0 0 0 2px rgb(100 116 139 / 30%);
 }
+
+/*
+  The command bar blurs the whole page. Anything animated behind it makes the browser blur
+  everything again on each frame, which makes typing slow. It has to be here because the Tailwind
+  `animate-*` utilities reset the play state, and unlayered styles win over them.
+*/
+:root:has([data-command-bar-overlay]) main * {
+  animation-play-state: paused;
+}
