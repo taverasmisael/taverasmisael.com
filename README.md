@@ -4,8 +4,8 @@ Hello
 
 ## Environment
 
-- Node.js 19+
-- PNPM 8+
+- Node.js 26
+- PNPM 12
 
 ### Environment variables
 
