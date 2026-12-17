@@ -106,7 +106,7 @@ function getColorsForTestimonial(testimonial: TestimonialEntry[]): TestimonialCo
       return { ...acc, [t.id]: colors };
     },
     // TypeScript will think that the type is TestimonialEntries if we don't cast it here
-     
+
     {} as TestimonialColors,
   );
 }
@@ -115,7 +115,7 @@ function splitWords(testimonials: TestimonialEntry[]): TestimonialWords {
   return testimonials.reduce(
     (acc, t) => ({ ...acc, [t.id]: splitToLines(t.data.quote) }),
     // TypeScript will think that the type is TestimonialEntries if we don't cast it here
-     
+
     {} as TestimonialWords,
   );
 }

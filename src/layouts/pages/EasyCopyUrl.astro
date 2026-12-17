@@ -3,10 +3,7 @@ import { isSupportedLang, LANGUAGES, type Language } from "@/utils/i18n";
 import { slugToCanonical } from "@/utils/content";
 import FullWidthBlock from "@/components/content/FullWidthBlock.astro";
 import Layout from "@/layouts/WithHeader.astro";
-import {
-  CHROME_WEB_STORE_URL,
-  getEasyCopyUrlPagePath,
-} from "@/constants/easy-copy-url";
+import { CHROME_WEB_STORE_URL, getEasyCopyUrlPagePath } from "@/constants/easy-copy-url";
 
 interface Props {
   frontmatter: EasyCopyUrlFrontmatter;
@@ -37,13 +34,7 @@ const translations = LANGUAGES.filter(l => l !== lang).map(language => ({
 const canonical = slugToCanonical(getEasyCopyUrlPagePath(lang), origin);
 ---
 
-<Layout
-  lang={lang}
-  canonical={canonical}
-  description={description}
-  title={title}
-  translations={translations}
->
+<Layout lang={lang} canonical={canonical} description={description} title={title} translations={translations}>
   <main>
     <FullWidthBlock
       withContainer
@@ -54,9 +45,7 @@ const canonical = slugToCanonical(getEasyCopyUrlPagePath(lang), origin);
           <p class="mb-3 text-sm font-semibold uppercase tracking-wide text-blue-700 dark:text-blue-400">
             {badgeLabel}
           </p>
-          <h1 class="text-4xl font-bold leading-tight text-slate-900 dark:text-slate-100 md:text-5xl">
-            Easy URL Copy
-          </h1>
+          <h1 class="text-4xl font-bold leading-tight text-slate-900 dark:text-slate-100 md:text-5xl">Easy URL Copy</h1>
           <p class="mt-4 text-xl leading-relaxed text-slate-600 dark:text-slate-300">
             {tagline}
           </p>

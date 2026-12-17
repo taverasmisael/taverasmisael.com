@@ -54,7 +54,9 @@ const t = await useTranslation(lang);
           <!-- Semi featured -->
           <div class="col-span-full divide-y lg:col-span-2">
             <div class="flex h-full flex-col justify-between">
-              {posts.slice(0, 2).map(post => <CardPost meta={post.meta} post={post.entry} />)}
+              {posts.slice(0, 2).map(post => (
+                <CardPost meta={post.meta} post={post.entry} />
+              ))}
             </div>
           </div>
         </div>
@@ -64,7 +66,9 @@ const t = await useTranslation(lang);
     <div class="">
       <div class="container mx-auto w-full px-8 py-12">
         <div class="grid gap-x-8 gap-y-4 sm:grid-cols-2 lg:grid-cols-3">
-          {posts.slice(2).map(post => <CardPost meta={post.meta} post={post.entry} />)}
+          {posts.slice(2).map(post => (
+            <CardPost meta={post.meta} post={post.entry} />
+          ))}
         </div>
       </div>
     </div>

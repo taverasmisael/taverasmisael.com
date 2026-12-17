@@ -1,29 +1,28 @@
 ---
-import { render } from 'astro:content'
-import Admonition from '@/components/content/Admonition/Admonition.astro'
-import Layout from '@/layouts/Entry.astro'
-import { getBlogEntry, slugToCanonical } from '@/utils/content'
-import PostTranslations from '@/components/PostTranslations.astro'
-import type { Language } from '@/utils/i18n'
-import '@fontsource-variable/fira-code'
+import { render } from "astro:content";
+import Admonition from "@/components/content/Admonition/Admonition.astro";
+import Layout from "@/layouts/Entry.astro";
+import { getBlogEntry, slugToCanonical } from "@/utils/content";
+import PostTranslations from "@/components/PostTranslations.astro";
+import type { Language } from "@/utils/i18n";
+import "@fontsource-variable/fira-code";
 
 interface Params {
-  lang: Language
-  pid: string
+  lang: Language;
+  pid: string;
 }
 
-console.log({ params: Astro.params})
-const post = await getBlogEntry(Object.values(Astro.params as unknown as Params).join('/'))
+console.log({ params: Astro.params });
+const post = await getBlogEntry(Object.values(Astro.params as unknown as Params).join("/"));
 if (!post) {
-  return Astro.redirect(`/404?from=${Astro.url.pathname}`)
+  return Astro.redirect(`/404?from=${Astro.url.pathname}`);
 }
 
-const { meta, entry, translations } = post
-const { Content } = await render(entry)
-const imageURL = slugToCanonical(Astro.url.pathname + '/image.png', Astro.url.origin)
+const { meta, entry, translations } = post;
+const { Content } = await render(entry);
+const imageURL = slugToCanonical(Astro.url.pathname + "/image.png", Astro.url.origin);
 
- 
-const components = { Admonition: Admonition }
+const components = { Admonition: Admonition };
 ---
 
 <Layout

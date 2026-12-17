@@ -32,11 +32,7 @@ const pages = validPages.map(name => ({
   class="container mx-auto flex items-center justify-between gap-1 sm:gap-4"
   class:list={{ "p-2 pb-3": isMobile }}
 >
-  {
-    pages.map(page => (
-      <NavLink isMobile={isMobile} isActive={activePage.startsWith(page.path)} href={page.href}>
-        {page.name}
-      </NavLink>
-    ))
-  }
+  {pages.map(page => <NavLink isMobile={isMobile} isActive={activePage.startsWith(page.path)} href={page.href}>
+    {page.name}
+  </NavLink>)}
 </nav>

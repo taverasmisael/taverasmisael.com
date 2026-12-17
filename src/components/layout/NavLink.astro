@@ -14,5 +14,6 @@ const { href, isActive, isMobile } = Astro.props;
     { "bg-blue-100 font-medium text-blue-800 shadow-sm dark:bg-slate-50 dark:text-blue-800": isActive },
     { block: isMobile },
   ]}
-  aria-current={isActive ? "page" : undefined}><slot /></a
->
+  aria-current={isActive ? "page" : undefined}
+  ><slot
+/></a>

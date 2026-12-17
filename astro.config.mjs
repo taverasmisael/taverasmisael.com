@@ -88,7 +88,12 @@ export default defineConfig({
       ALGOLIA_APP_ID: envField.string({ context: "server", access: "public", min: 1 }),
       ALGOLIA_API_KEY: envField.string({ context: "server", access: "public", min: 1 }),
       ALGOLIA_INDEX_NAME: envField.string({ context: "server", access: "public", min: 1 }),
-      VERCEL_GIT_COMMIT_SHA: envField.string({ context: "server", access: "public", optional: true, default: "DEVMODE" }),
+      VERCEL_GIT_COMMIT_SHA: envField.string({
+        context: "server",
+        access: "public",
+        optional: true,
+        default: "DEVMODE",
+      }),
     },
   },
 });

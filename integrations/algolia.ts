@@ -2,7 +2,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import type { AstroIntegration } from "astro";
 import { ZodError, z } from "zod";
-import {algoliasearch} from "algoliasearch";
+import { algoliasearch } from "algoliasearch";
 import { Logger } from "./utils/logger";
 
 const integrationSettingsSchema = z.object({

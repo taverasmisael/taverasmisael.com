@@ -14,10 +14,10 @@ const href = getEntryURL("blog", post.id);
 <div class="relative">
   <div
     class="absolute inset-3 -rotate-6 rounded-sm bg-purple-400/50 blur-xl motion-safe:animate-pulse dark:bg-green-700/50"
-  >
-  </div>
-  <div class="absolute inset-3 rounded-full bg-blue-400/30 blur-xl motion-safe:animate-wiggle dark:bg-blue-700/30">
-  </div>
+  ></div>
+  <div
+    class="absolute inset-3 rounded-full bg-blue-400/30 blur-xl motion-safe:animate-wiggle dark:bg-blue-700/30"
+  ></div>
   <div
     class="relative flex h-full flex-col justify-between rounded-md bg-white p-4 py-6 shadow-lg transition-colors dark:bg-slate-950 sm:p-8"
   >
@@ -34,11 +34,9 @@ const href = getEntryURL("blog", post.id);
         >{meta.formattedDate}</time
       >
       <ul class="flex gap-2 text-xs sm:gap-4">
-        {
-          post.data.tags.map(tag => {
-            return <li class="block p-2">#{tag}</li>;
-          })
-        }
+        {post.data.tags.map(tag => {
+          return <li class="block p-2">#{tag}</li>;
+        })}
       </ul>
     </div>
   </div>

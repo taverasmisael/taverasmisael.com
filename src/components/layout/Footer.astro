@@ -68,19 +68,15 @@ const copyText = {
         {copyText.copyright} ©️{year} - <strong class="font-semibold">Misael Taveras</strong>
       </p>
       <div class="flex items-center justify-center gap-4">
-        {
-          social.map(link => (
-            <a
-              href={link.href}
-              target="_blank"
-              class="p-2 hover:text-slate-800 dark:hover:text-blue-50"
-              target="_blank"
-            >
-              <span class="sr-only">{link.text}</span>
-              <link.icon class="w-6 sm:w-5" />
-            </a>
-          ))
-        }
+        {social.map(link => <a
+          href={link.href}
+          target="_blank"
+          class="p-2 hover:text-slate-800 dark:hover:text-blue-50"
+          target="_blank"
+        >
+          <span class="sr-only">{link.text}</span>
+          <link.icon class="w-6 sm:w-5" />
+        </a>)}
       </div>
     </div>
     <p class="block pt-2 text-slate-700 dark:text-slate-300 sm:hidden">

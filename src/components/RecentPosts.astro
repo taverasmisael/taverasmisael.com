@@ -14,5 +14,7 @@ const entries = allEntries.slice(0, max).sort((a, b) => (a.entry.data.date > b.e
 ---
 
 <div class="grid sm:grid-cols-2 xl:grid-cols-4">
-  {entries.map(entry => <CardPost post={entry.entry} meta={entry.meta} />)}
+  {entries.map(entry => (
+    <CardPost post={entry.entry} meta={entry.meta} />
+  ))}
 </div>
