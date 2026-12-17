@@ -1,4 +1,5 @@
-import { defineCollection, z, reference } from "astro:content";
+import { defineCollection, reference } from "astro:content";
+import { z } from "astro/zod";
 import { glob } from "astro/loaders";
 
 export const blogCollection = defineCollection({

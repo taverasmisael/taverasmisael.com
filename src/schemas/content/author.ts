@@ -1,4 +1,5 @@
-import { defineCollection, z } from "astro:content";
+import { defineCollection } from "astro:content";
+import { z } from "astro/zod";
 import { LANGUAGES, DEFAULT_LOCALE } from "@/utils/i18n";
 import { glob } from "astro/loaders";
 
@@ -16,6 +17,6 @@ export const authorCollection = defineCollection({
         {},
       ),
     ),
-    link: z.string().url(),
+    link: z.url(),
   }),
 });

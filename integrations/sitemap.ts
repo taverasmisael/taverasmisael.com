@@ -4,7 +4,7 @@ import { Readable } from "node:stream";
 import { existsSync, writeFileSync } from "node:fs";
 import { writeFile } from "node:fs/promises";
 import { EnumChangefreq, SitemapStream, streamToPromise, type SitemapItemLoose } from "sitemap";
-import type { AstroConfig, AstroIntegration } from "astro";
+import type { AstroConfig, AstroIntegration, IntegrationResolvedRoute } from "astro";
 
 type SitemapItem = Pick<SitemapItemLoose, "url" | "lastmod" | "changefreq" | "priority" | "links">;
 
@@ -30,11 +30,15 @@ const sitemapFilters = complement(
 export const INTEGRATION_NAME = "@taverasmisael/sitemaps";
 export function sitemap({ name, customPaths = [], ignoredPaths = [] }: SitemapConfig): AstroIntegration {
   let astroConfig: AstroConfig;
+  let resolvedRoutes: IntegrationResolvedRoute[] = [];
   const logger = new Logger(INTEGRATION_NAME);
 
   return {
     name: INTEGRATION_NAME,
     hooks: {
+      "astro:routes:resolved": ({ routes }) => {
+        resolvedRoutes = routes;
+      },
       "astro:config:done": config => {
         astroConfig = config.config;
       },
@@ -46,7 +50,7 @@ export function sitemap({ name, customPaths = [], ignoredPaths = [] }: SitemapCo
         }
         logger.info("Generating sitemap...");
         const site = new URL(astroConfig.base, astroConfig.site);
-        const routes = config.routes.reduce<string[]>(
+        const routes = resolvedRoutes.reduce<string[]>(
           (acc, r) => [
             ...acc,
             ...(r.pathname && sitemapFilters(r.pathname) && !ignoredPaths.includes(r.pathname) ? [r.pathname] : []),

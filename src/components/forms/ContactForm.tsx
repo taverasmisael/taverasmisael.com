@@ -1,7 +1,7 @@
 import { For, Show, createSignal, createMemo } from "solid-js";
 import { createStore } from "solid-js/store";
 import type { Language } from "@/utils/i18n";
-import { contactFormScheme, validReasons, ContactFormError, type ContactForm } from "@/utils/contactForm";
+import { parseContactForm, validReasons, ContactFormError, type ContactForm } from "@/utils/contactForm";
 
 interface Props {
   lang: Language;
@@ -91,7 +91,7 @@ export default function ContactForm(props: Props) {
     setFormState({ submitting: true, errors: emptyErrors, submitError: false });
     setShowSuccess(false);
     try {
-      const parsedData = contactFormScheme.safeParse(formData);
+      const parsedData = parseContactForm(formData);
 
       if (!parsedData.success) throw new ContactFormError(parsedData.error);
 

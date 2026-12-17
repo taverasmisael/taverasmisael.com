@@ -48,6 +48,16 @@ const allowedDomains = [
   .filter(Boolean)
   .map(hostname => ({ hostname }));
 
+// vite-plugin-solid only bundles the Solid libraries for the `ssr` environment. Without this, prerendered pages load
+// their browser build and fail. It has to be a plugin, Astro overwrites `vite.environments.prerender` when building.
+const bundleSolidOnPrerender = {
+  name: "bundle-solid-on-prerender",
+  configEnvironment: name =>
+    name === "prerender"
+      ? { resolve: { noExternal: ["@kobalte/*", "@corvu/*", "solid-presence", "solid-prevent-scroll"] } }
+      : undefined,
+};
+
 export default defineConfig({
   adapter,
   site,
@@ -66,7 +76,7 @@ export default defineConfig({
   },
   output: "server",
   vite: {
-    plugins: [tailwindcss()],
+    plugins: [tailwindcss(), bundleSolidOnPrerender],
     define: {
       __OG_FONT_DISPLAY_PATH__: JSON.stringify(ogFontPaths.display),
       __OG_FONT_BODY_PATH__: JSON.stringify(ogFontPaths.body),
