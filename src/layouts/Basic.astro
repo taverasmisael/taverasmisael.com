@@ -63,6 +63,7 @@ const copyText = {
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
     <link rel="sitemap" href="/sitemap.xml" />
+    <link rel="describedby" type="text/plain" href="/llms.txt" />
     <link rel="manifest" href={manifest} />
     {translations.map(translation => (
       <link rel="alternate" href={slugToCanonical(translation.id, origin)} hreflang={translation.lang} />

@@ -43,7 +43,7 @@ export default defineConfig({
   build: { inlineStylesheets: "auto" },
   compressHTML: true,
   prefetch: true,
-  integrations: [mdx(), solidjs(), sitemap({ name: "sitemap-static.xml" })],
+  integrations: [mdx(), solidjs(), sitemap({ name: "sitemap-static.xml", ignoredPaths: ["/llms.txt"] })],
   markdown: {
     // Astro's new default processor generates different punctuation and markup
     processor: unified({ rehypePlugins: [rehypeHeadingIds, trimHeadingIds] }),
