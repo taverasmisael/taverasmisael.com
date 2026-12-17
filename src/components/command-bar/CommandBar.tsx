@@ -1,15 +1,12 @@
-import { Dialog } from "@kobalte/core";
+import * as Dialog from "@kobalte/core/dialog";
 import { debounce } from "@solid-primitives/scheduled";
-import { createFetch, withAbort, withCatchAll, fetchRequest } from "@solid-primitives/fetch";
-import { Show, createSignal, onCleanup, createEffect, createMemo } from "solid-js";
+import { Show, createSignal, createEffect, createMemo } from "solid-js";
 import { commandBarState, hideCommandBar, showCommandBar } from "@/stores/command-bar.store";
 import { getEntryURL } from "@/utils/content/client";
 import SearchResults from "./SearchResults";
 import type { CommandBarItem, CommandBarLinkItem } from "./command-bar-item.type";
 import { createComboboxStore } from "@/stores/combobox";
-import { withMapper } from "./withMapper";
-
-const fetcher = fetchRequest();
+import { createSearch } from "./createSearch";
 
 type CommandBarProps = {
   localeStrings: {
@@ -25,22 +22,19 @@ type CommandBarProps = {
 };
 
 export default function CommandBar(props: CommandBarProps) {
-  let inputRef: HTMLInputElement;
-  let contentRef: HTMLDivElement;
+  let inputRef: HTMLInputElement | undefined;
   const [command, setCommand] = createSignal<string>();
 
   // eslint-disable-next-line @typescript-eslint/no-non-null-assertion -- we check for undefined in the ternary
   const requestURL = createMemo(() => (command() ? `/api/search?query=${command()!}` : undefined));
 
-  const [results, { abort }] = createFetch<CommandBarItem[]>(requestURL, { ...fetcher }, [
-    withCatchAll(),
-    withAbort(),
-    withMapper(mapSearchResponse),
-  ]);
+  const { status, items, search, abort } = createSearch<SearchResponse, CommandBarItem>(mapSearchResponse);
+
+  createEffect(requestURL, url => void search(url));
 
   const comboboxStore = createComboboxStore<CommandBarItem>([]);
 
-  createEffect(() => comboboxStore.setItems(results() ?? []));
+  createEffect(items, results => comboboxStore.setItems(results));
 
   const setCommandDebounced = debounce((v?: string) => setCommand(v), 500);
 
@@ -53,7 +47,7 @@ export default function CommandBar(props: CommandBarProps) {
     if (v) {
       showCommandBar();
     } else {
-      if (abort) abort();
+      abort();
       hideCommandBar();
       setCommandDebounced();
     }
@@ -94,12 +88,6 @@ export default function CommandBar(props: CommandBarProps) {
   const onOpenAutoFocus = (e: Event) => {
     e.preventDefault();
     inputRef?.focus();
-
-    // This can't be onMount nor onOpen because the dialog is not yet in the DOM
-    if (contentRef) contentRef.addEventListener("keydown", handleKeyDown);
-    onCleanup(() => {
-      if (contentRef) contentRef.removeEventListener("keydown", handleKeyDown);
-    });
   };
 
   return (
@@ -107,7 +95,7 @@ export default function CommandBar(props: CommandBarProps) {
       <Dialog.Portal>
         <Dialog.Overlay class="fixed inset-0 z-50 bg-gray-950/70 backdrop-blur-xs" />
         <div class="fixed inset-0 z-50">
-          <Dialog.Content ref={e => (contentRef = e)} onOpenAutoFocus={onOpenAutoFocus} class="contents">
+          <Dialog.Content onKeyDown={handleKeyDown} onOpenAutoFocus={onOpenAutoFocus} class="contents">
             <div class="sr-only">
               <Dialog.Title>{props.localeStrings.search}</Dialog.Title>
               <Dialog.Description>{props.localeStrings.searchPlaceholder}</Dialog.Description>
@@ -136,9 +124,9 @@ export default function CommandBar(props: CommandBarProps) {
                     ref={r => (inputRef = r)}
                     aria-label={props.localeStrings.search}
                     placeholder={props.localeStrings.searchPlaceholder}
-                    aria-activeDescendant={comboboxStore.getSelectedItem()?.id}
+                    aria-activedescendant={comboboxStore.getSelectedItem()?.id}
                     enterkeyhint="go"
-                    spellcheck={false}
+                    spellcheck="false"
                     id="command-bar-input"
                     name="command-bar-input"
                     class="flex-1 appearance-none bg-white p-2 text-slate-900 placeholder:text-slate-400 focus:outline-hidden md:p-4 dark:bg-transparent dark:text-blue-50 dark:placeholder:text-gray-300"
@@ -146,7 +134,7 @@ export default function CommandBar(props: CommandBarProps) {
                     aria-controls="search-results"
                     aria-autocomplete="list"
                     autocomplete="off"
-                    autoCapitalize="none"
+                    autocapitalize="none"
                     autocorrect="off"
                     type="text"
                     onInput={onCommandChange}
@@ -158,12 +146,12 @@ export default function CommandBar(props: CommandBarProps) {
                 <Show when={command()}>
                   <SearchResults
                     selected={comboboxStore.getSelectedItem}
-                    isLoading={results.loading}
-                    isError={!!results.error}
+                    isLoading={status() === "loading"}
+                    isError={status() === "error"}
                     errorMessage={props.localeStrings.error}
                     loadingMessage={props.localeStrings.loading}
                     emptyMessage={props.localeStrings.empty}
-                    items={results() ?? []}
+                    items={items()}
                   />
                 </Show>
                 <Show when={command()}>

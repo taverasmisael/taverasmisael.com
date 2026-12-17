@@ -1,4 +1,4 @@
-import { Show, onMount } from "solid-js";
+import { Show, onSettled } from "solid-js";
 import type { Language } from "@/utils/i18n";
 import type { TestimonialEntry } from "@/utils/content";
 import TestimonialPlayer from "./Player";
@@ -11,7 +11,7 @@ interface TestimonialsProps {
 }
 
 export default function Testimonials(props: TestimonialsProps) {
-  onMount(() => {
+  onSettled(() => {
     setTestimonials(props.items);
   });
 

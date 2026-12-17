@@ -1,4 +1,4 @@
-import { For, Match, Switch, createSignal, onCleanup, onMount } from "solid-js";
+import { For, Match, Switch, createSignal, onSettled } from "solid-js";
 import type { ThemeOption, ThemeSelectorProps } from "./interfaces";
 
 const options: ThemeOption[] = ["dark", "light", "auto"];
@@ -6,12 +6,12 @@ const options: ThemeOption[] = ["dark", "light", "auto"];
 export default function LanguageSelector(props: ThemeSelectorProps) {
   const [value, setValue] = createSignal<ThemeOption>("auto");
 
-  onMount(() => {
+  onSettled(() => {
     setValue(toThemeOption(localStorage.getItem("theme") ?? "auto"));
     window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", changeAutoTheme);
-    onCleanup(() => {
+    return () => {
       window.matchMedia("(prefers-color-scheme: dark)").removeEventListener("change", changeAutoTheme);
-    });
+    };
   });
 
   const setTheme = (e: Event) => {
@@ -36,7 +36,7 @@ export default function LanguageSelector(props: ThemeSelectorProps) {
       <span class="sr-only">{props.localeStrings.selectTheme}</span>
       <svg
         xmlns="http://www.w3.org/2000/svg"
-        aria-hidden={true}
+        aria-hidden="true"
         viewBox="0 0 24 24"
         fill="currentColor"
         class="pointer-events-none absolute top-1/2 left-4 w-4 -translate-y-1/2"

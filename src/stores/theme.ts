@@ -1,4 +1,4 @@
-import { createStore } from "solid-js/store";
+import { createStore } from "solid-js";
 
 type ThemeMode = "light" | "dark" | "auto";
 interface Theme {
@@ -8,7 +8,9 @@ const [theme, setTheme] = createStore<Theme>({ mode: "auto" });
 
 export const toggleTheme = () => {
   const newTheme = theme.mode === "light" ? "dark" : "light";
-  setTheme({ mode: newTheme });
+  setTheme(s => {
+    s.mode = newTheme;
+  });
   localStorage.theme = newTheme;
   document.documentElement.classList.toggle("dark");
 };
@@ -16,7 +18,9 @@ export const toggleTheme = () => {
 export const initTheme = () => {
   const theme = localStorage.getItem("theme") ?? "auto";
 
-  setTheme({ mode: theme as ThemeMode });
+  setTheme(s => {
+    s.mode = theme as ThemeMode;
+  });
 
   if (theme === "dark") {
     document.documentElement.classList.add("dark");

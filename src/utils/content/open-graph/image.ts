@@ -1,6 +1,6 @@
 import satori from "satori";
 import fs from "node:fs/promises";
-import { renderToStringAsync } from "solid-js/web";
+import { renderToString } from "@solidjs/web";
 import { html as toStringReactElement } from "satori-html";
 import ImageTemplate from "./ImageTemplate";
 
@@ -44,7 +44,7 @@ export const generateOGImage = async ({
   const truncatedDescription = description.split(" ").slice(0, 30).join(" ");
   const fonts = await loadFonts();
 
-  const component = await renderToStringAsync(() =>
+  const component = renderToString(() =>
     ImageTemplate({
       author: "Misael Taveras",
       description:

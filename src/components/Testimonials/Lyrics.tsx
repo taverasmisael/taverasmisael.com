@@ -9,10 +9,8 @@ export default function TestimonialsLyrics() {
     return Math.floor((progress / 100) * lines.length);
   });
 
-  createEffect(() => {
-    const activeLineIndex = activeLine();
-    const activeLineRef = lineRefs[activeLineIndex];
-    if (activeLineRef) activeLineRef.scrollIntoView({ behavior: "smooth", block: "center", inline: "center" });
+  createEffect(activeLine, activeLineIndex => {
+    lineRefs[activeLineIndex]?.scrollIntoView({ behavior: "smooth", block: "center", inline: "center" });
   });
 
   const colors = createMemo(() => ({
@@ -28,11 +26,13 @@ export default function TestimonialsLyrics() {
           {(line, i) => (
             <span
               ref={e => (lineRefs[i()] = e)}
-              class="content transition-all"
-              classList={{
-                [colors().active]: i() <= activeLine(),
-                "opacity-50": i() < activeLine() - 1,
-              }}
+              class={[
+                "content transition-all",
+                {
+                  [colors().active]: i() <= activeLine(),
+                  "opacity-50": i() < activeLine() - 1,
+                },
+              ]}
             >
               {line}{" "}
             </span>

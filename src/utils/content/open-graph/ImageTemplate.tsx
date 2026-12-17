@@ -13,7 +13,7 @@ export default function ImageTemplate(props: Props) {
   return (
     <div
       class="relative flex h-[630px] w-[1200px] flex-col items-center justify-center bg-cover py-8 font-sans text-slate-900"
-      style={{ "background-image": `url("${props.image}")` }}
+      style={{ "background-image": `url(${props.image})` }}
     >
       <div class="absolute inset-0 flex bg-black/30"></div>
 

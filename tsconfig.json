@@ -5,7 +5,7 @@
   "compilerOptions": {
     "verbatimModuleSyntax": true,
     "strictNullChecks": true,
-    "jsxImportSource": "solid-js",
+    "jsxImportSource": "@solidjs/web",
     "jsx": "preserve",
     "plugins": [{ "name": "@astrojs/ts-plugin" }, { "name": "typescript-plugin-css-modules" }],
     "paths": {

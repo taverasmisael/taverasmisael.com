@@ -15,13 +15,12 @@ interface SearchResultsProps {
 export default function SearchResults(props: SearchResultsProps) {
   let containerRef: HTMLDivElement | undefined;
 
-  createEffect(() => {
-    if (containerRef) {
-      if (props.selected())
-        // eslint-disable-next-line @typescript-eslint/no-non-null-assertion -- we check for undefined above
-        containerRef.querySelector(`#${props.selected()!.id}`)?.scrollIntoView({ block: "nearest" });
-    }
-  });
+  createEffect(
+    () => props.selected()?.id,
+    id => {
+      if (id) containerRef?.querySelector(`#${id}`)?.scrollIntoView({ block: "nearest" });
+    },
+  );
 
   return (
     <div ref={r => (containerRef = r)} class="mt-2 max-h-72 overflow-auto md:mt-4">
@@ -44,20 +43,20 @@ export default function SearchResults(props: SearchResultsProps) {
                 <li
                   id={item.id}
                   role="option"
-                  aria-selected={false} // We don't need to select, just highlight.
+                  aria-selected="false" // We don't need to select, just highlight.
                   class="group"
                   aria-labelledby={`${item.id}-desc`}
                 >
                   {item.type === "link" ? (
                     <a
                       href={item.href}
-                      class="transition-color block rounded p-2 text-sm hover:bg-slate-100 hover:text-blue-700 active:bg-slate-200 active:text-blue-700 aria-selected-visible:outline-hidden md:p-4 md:text-lg dark:text-slate-100
-                    dark:hover:bg-gray-900 dark:hover:text-blue-50  dark:active:bg-gray-900 dark:active:text-blue-50
-                    "
-                      classList={{
-                        "bg-slate-200 text-blue-700 dark:bg-gray-900 dark:text-blue-50":
-                          props.selected()?.id === item.id,
-                      }}
+                      class={[
+                        "transition-color block rounded p-2 text-sm hover:bg-slate-100 hover:text-blue-700 active:bg-slate-200 active:text-blue-700 aria-selected-visible:outline-hidden md:p-4 md:text-lg dark:text-slate-100 dark:hover:bg-gray-900 dark:hover:text-blue-50 dark:active:bg-gray-900 dark:active:text-blue-50",
+                        {
+                          "bg-slate-200 text-blue-700 dark:bg-gray-900 dark:text-blue-50":
+                            props.selected()?.id === item.id,
+                        },
+                      ]}
                     >
                       <div id={`${item.id}-desc`} class="flex items-center justify-between">
                         <span class="font-display">{item.title}</span>
