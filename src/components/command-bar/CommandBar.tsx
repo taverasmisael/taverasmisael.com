@@ -97,7 +97,7 @@ export default function CommandBar(props: CommandBarProps) {
   return (
     <Dialog.Root open={commandBarState.isVisible} onOpenChange={handleOpenChange}>
       <Dialog.Portal>
-        <Dialog.Overlay class="fixed inset-0 z-50 bg-gray-950/70 backdrop-blur-xs" />
+        <Dialog.Overlay data-command-bar-overlay class="fixed inset-0 z-50 bg-gray-950/70 backdrop-blur-xs" />
         <div class="fixed inset-0 z-50">
           <Dialog.Content onKeyDown={handleKeyDown} onOpenAutoFocus={onOpenAutoFocus} class="contents">
             <div class="sr-only">
