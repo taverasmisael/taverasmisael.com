@@ -12,6 +12,8 @@ declare module "*.module.scss" {
   export default classes;
 }
 
+declare module "@fontsource-variable/*";
+
 interface Window {
   dataLayer: unknown[];
   gtag?: (...args: unknown[]) => void;

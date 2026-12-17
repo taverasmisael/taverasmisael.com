@@ -20,7 +20,7 @@ export function withMapper<Original, Result>(transformer: (result: Original) => 
           try {
             return transformer(r);
           } catch (e) {
-            throw new Error("Error while transforming data");
+            throw new Error("Error while transforming data", { cause: e });
           }
         }),
     );

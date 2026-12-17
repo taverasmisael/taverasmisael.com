@@ -16,14 +16,12 @@ interface Props {
 
 const { lang, translations: propTranslations } = Astro.props;
 
-/* eslint-disable @typescript-eslint/no-unsafe-assignment */
 const social = [
   { href: "https://twitter.com/taverasmisael", text: "Twitter", icon: TwitterLogo },
   { href: "https://www.linkedin.com/in/taverasmisael/", text: "LinkedIn", icon: LinkedInLogo },
   { href: "https://github.com/taverasmisael", text: "GitHub", icon: GitHubLogo },
   { href: getLocalizedPage(lang, "feed"), text: "RSS", icon: RSSFeedLogo },
 ];
-/* eslint-enable @typescript-eslint/no-unsafe-assignment */
 
 const year = new Date().getFullYear();
 const t = await useTranslation(lang);

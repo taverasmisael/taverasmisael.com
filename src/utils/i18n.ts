@@ -40,7 +40,7 @@ export type UseTranslation<TLocale extends Language> = <
 
 export async function useTranslation<TLocale extends Language>(locale: TLocale): Promise<UseTranslation<TLocale>> {
   try {
-    if (!isSupportedLang(locale)) throw new Error(`Language ${locale} is not supported`);
+    if (!isSupportedLang(locale)) throw new Error(`Language ${locale as string} is not supported`);
     const translations = (await import(`../i18n/${locale}.json`)) as BaseLocale;
     return (domain, key, params?: Record<string, string>): string => {
       const strKey = key.toString();
