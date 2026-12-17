@@ -1,11 +1,10 @@
 ---
-import { path, split, pipe, filter } from "rambda";
 import Layout from "@/layouts/WithMiniHeader.astro";
 import { DEFAULT_LOCALE, getLocalizedPage, isSupportedLang, useTranslation } from "@/utils/i18n";
 import { getBlogEntriesByLang, getEntryURL, slugToCanonical, type BlogEntry } from "@/utils/content";
 
 const search = new URLSearchParams(Astro.url.search).get("from") ?? "";
-const localeFromSearch = pipe(split("/"), filter(Boolean), path("0"))(search) as string;
+const localeFromSearch = search.split("/").filter(Boolean)[0];
 const lang = isSupportedLang(localeFromSearch) ? localeFromSearch : DEFAULT_LOCALE;
 
 const allPosts = await getBlogEntriesByLang(lang);

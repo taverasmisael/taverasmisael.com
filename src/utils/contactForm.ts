@@ -1,4 +1,3 @@
-import { map } from "rambda";
 import { z, type ZodError, type ZodIssue } from "zod";
 import type { Language, UseTranslation } from "@/utils/i18n";
 
@@ -29,7 +28,7 @@ export class ContactFormError extends Error {
   }
 
   getMessages<L extends Language>(t: UseTranslation<L>): Record<string, string> {
-    return map(e => {
+    const getMessage = (e: ZodIssue) => {
       switch (e.code) {
         case "invalid_string":
           return t("validation", "invalid_email");
@@ -42,7 +41,9 @@ export class ContactFormError extends Error {
         default:
           return t("validation", "unknown");
       }
-    }, this.errors);
+    };
+
+    return Object.fromEntries(Object.entries(this.errors).map(([key, e]) => [key, getMessage(e)]));
   }
 
   getFirstErrorKey(): keyof ContactForm | undefined {

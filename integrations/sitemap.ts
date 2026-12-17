@@ -1,4 +1,4 @@
-import { anyPass, complement, groupBy, map } from "rambda";
+import { anyPass, complement, groupBy, mapObject } from "rambda";
 import { fileURLToPath } from "node:url";
 import { Readable } from "node:stream";
 import { existsSync, writeFileSync } from "node:fs";
@@ -55,16 +55,13 @@ export function sitemap({ name, customPaths = [], ignoredPaths = [] }: SitemapCo
         );
         if (routes.length) {
           logger.info(`Found ${routes.length} route(s) to generate sitemap`);
-          const grouppedRoutes = groupBy(
-            pathname => {
-              const [, id] = pathname.split("/").filter(Boolean);
-              return id;
-            },
-            [...routes, ...customPaths],
-          );
+          const grouppedRoutes = groupBy<string>(pathname => {
+            const [, id] = pathname.split("/").filter(Boolean);
+            return id;
+          })([...routes, ...customPaths]);
 
-          const items: Record<string, SitemapItem[]> = map(pages => {
-            return map(
+          const items = mapObject((pages: string[]) =>
+            pages.map(
               page =>
                 ({
                   url: new URL(page, site).toString(),
@@ -78,9 +75,8 @@ export function sitemap({ name, customPaths = [], ignoredPaths = [] }: SitemapCo
                     };
                   }) satisfies SitemapItem[],
                 }) satisfies SitemapItem,
-              pages,
-            );
-          }, grouppedRoutes);
+            ),
+          )(grouppedRoutes);
 
           const smStream = Readable.from(Object.values(items).flat()).pipe(new SitemapStream(), { end: true });
           const smPath = fileURLToPath(new URL(name, config.dir));
